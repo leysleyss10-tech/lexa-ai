@@ -69,10 +69,11 @@ export default function Dashboard() {
     setUploading(true);
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('document_type', documentType);
 
     try {
       const response = await axios.post(
-        `${BACKEND_URL}/api/contracts/upload`,
+        `${BACKEND_URL}/api/contracts/upload?document_type=${documentType}`,
         formData,
         {
           withCredentials: true,
@@ -80,14 +81,14 @@ export default function Dashboard() {
         }
       );
 
-      toast.success(language === 'en' ? 'Contract uploaded successfully!' : 'Sözleşme başarıyla yüklendi!');
+      toast.success(language === 'en' ? 'Document uploaded successfully!' : 'Belge başarıyla yüklendi!');
       loadContracts();
       
       // Navigate to analysis page
       navigate(`/analysis/${response.data.contract_id}`);
     } catch (error) {
       console.error('Upload error:', error);
-      toast.error(language === 'en' ? 'Failed to upload contract' : 'Sözleşme yüklenemedi');
+      toast.error(language === 'en' ? 'Failed to upload document' : 'Belge yüklenemedi');
     } finally {
       setUploading(false);
     }
