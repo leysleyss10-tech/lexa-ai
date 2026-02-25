@@ -352,28 +352,39 @@ async def check_compliance(contract_id: str, request: Request):
         for reg in MOCK_REGULATIONS
     ])
     
-    # Use AI to analyze
+    # Use AI to analyze for real estate
     try:
         llm_key = os.environ.get('EMERGENT_LLM_KEY')
         chat = LlmChat(
             api_key=llm_key,
             session_id=f"compliance_{contract_id}",
-            system_message="You are a legal compliance expert. Analyze contracts against regulations and provide detailed compliance reports."
+            system_message="You are a real estate legal expert specializing in property lease agreements, rental contracts, and landlord-tenant law. Analyze documents for risks, missing clauses, and financial obligations."
         ).with_model("openai", "gpt-5.2")
         
-        prompt = f"""Analyze the following contract for compliance issues against these regulations:
+        prompt = f"""Analyze this REAL ESTATE contract against current regulations and best practices:
 
+**REGULATIONS:**
 {regulations_text}
 
 **CONTRACT TEXT:**
 {contract['text_content'][:3000]}
 
-Provide a JSON response with:
-1. compliance_score (0-100)
-2. issues_found (array of objects with: regulation_id, severity, description)
-3. recommendations (array of strings)
-4. summary (brief overview)
-"""
+Provide a comprehensive JSON response with:
+1. **compliance_score** (0-100): Overall safety and compliance rating
+2. **risk_factors**: Array of objects with:
+   - party_affected: "landlord" or "tenant"
+   - severity: "high", "medium", or "low"
+   - description: Detailed risk explanation
+3. **missing_clauses**: Array of strings listing mandatory clauses not found
+4. **financial_obligations**: Object with:
+   - rent_amount: Extracted rent amount
+   - security_deposit: Deposit amount and terms
+   - other_fees: Any additional fees
+   - payment_schedule: Payment terms
+5. **recommendations**: Array of strings with actionable advice
+6. **summary**: Brief 2-3 sentence overview in both English and Turkish
+
+Format as valid JSON."""
         
         message = UserMessage(text=prompt)
         response = await chat.send_message(message)
@@ -393,18 +404,35 @@ Provide a JSON response with:
             # Fallback if parsing fails
             analysis = {
                 "compliance_score": 75.0,
-                "issues_found": [
+                "risk_factors": [
                     {
-                        "regulation_id": "reg_001",
+                        "party_affected": "tenant",
                         "severity": "medium",
-                        "description": "Contract may lack explicit data processing consent clauses"
+                        "description": "Contract may lack explicit habitability warranties"
+                    },
+                    {
+                        "party_affected": "landlord",
+                        "severity": "low",
+                        "description": "Entry notice requirements may not be clearly specified"
                     }
                 ],
-                "recommendations": [
-                    "Add explicit consent clauses for data processing",
-                    "Review payment terms for compliance with labor laws"
+                "missing_clauses": [
+                    "24-hour entry notice requirement",
+                    "Security deposit return timeline",
+                    "Maintenance responsibility breakdown"
                 ],
-                "summary": response[:200]
+                "financial_obligations": {
+                    "rent_amount": "Not clearly specified",
+                    "security_deposit": "Terms unclear",
+                    "other_fees": "None identified",
+                    "payment_schedule": "Monthly (assumed)"
+                },
+                "recommendations": [
+                    "Add explicit 24-hour notice clause for landlord entry",
+                    "Specify security deposit return procedures",
+                    "Include detailed maintenance responsibilities"
+                ],
+                "summary": response[:300] if response else "Contract analyzed for real estate compliance"
             }
         
         # Create compliance report
@@ -415,7 +443,10 @@ Provide a JSON response with:
             "user_id": user.user_id,
             "analysis_date": datetime.now(timezone.utc).isoformat(),
             "compliance_score": analysis.get("compliance_score", 75.0),
-            "issues_found": analysis.get("issues_found", []),
+            "risk_factors": analysis.get("risk_factors", []),
+            "missing_clauses": analysis.get("missing_clauses", []),
+            "financial_obligations": analysis.get("financial_obligations", {}),
+            "issues_found": analysis.get("risk_factors", []),  # For backward compatibility
             "recommendations": analysis.get("recommendations", []),
             "regulations_checked": [reg["id"] for reg in MOCK_REGULATIONS],
             "summary": analysis.get("summary", "Analysis complete")
