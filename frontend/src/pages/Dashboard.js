@@ -287,7 +287,7 @@ export default function Dashboard() {
           {contracts.length === 0 ? (
             <div className="glass-card rounded-lg p-12 text-center">
               <FileText className="w-12 h-12 text-slate-600 mx-auto mb-4" />
-              <p className="text-slate-400">No contracts uploaded yet</p>
+              <p className="text-slate-400">{t('noContracts')}</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
