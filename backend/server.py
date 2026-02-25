@@ -32,28 +32,42 @@ api_router = APIRouter(prefix="/api")
 
 logger = logging.getLogger(__name__)
 
-# Mock regulations database
+# Mock Real Estate regulations database
 MOCK_REGULATIONS = [
     {
         "id": "reg_001",
-        "title": "GDPR Article 6 - Lawfulness of Processing",
-        "category": "Data Privacy",
-        "content": "Processing shall be lawful only if and to the extent that at least one of the following applies: (a) the data subject has given consent...",
-        "effective_date": "2018-05-25"
-    },
-    {
-        "id": "reg_002",
-        "title": "Labor Code Section 201 - Payment of Wages",
-        "category": "Employment",
-        "content": "All wages earned by any person in any employment are due and payable twice during each calendar month...",
+        "title": "Residential Lease Agreement Requirements",
+        "category": "Tenant Rights",
+        "content": "All residential leases must include: property description, rent amount and due date, security deposit terms, maintenance responsibilities, termination notice period (minimum 30 days), and habitability warranties.",
         "effective_date": "2020-01-01"
     },
     {
+        "id": "reg_002",
+        "title": "Security Deposit Regulations",
+        "category": "Financial Protection",
+        "content": "Security deposits cannot exceed 2 months' rent. Must be held in separate escrow account. Landlord must return deposit within 30 days with itemized deductions. Interest accrual may be required.",
+        "effective_date": "2019-06-15"
+    },
+    {
         "id": "reg_003",
-        "title": "Consumer Protection Act - Terms and Conditions",
-        "category": "Consumer Rights",
-        "content": "Any contract terms must be clear, transparent, and not contain unfair clauses that disadvantage consumers...",
-        "effective_date": "2019-03-15"
+        "title": "Landlord Maintenance Obligations",
+        "category": "Property Maintenance",
+        "content": "Landlords must maintain structural integrity, plumbing, heating, electrical systems, and ensure property meets health/safety codes. 24-hour notice required for non-emergency entry.",
+        "effective_date": "2018-03-10"
+    },
+    {
+        "id": "reg_004",
+        "title": "Eviction and Termination Procedures",
+        "category": "Legal Process",
+        "content": "Proper written notice required for eviction. Cannot evict without court order. Retaliation evictions prohibited. Must follow jurisdiction-specific timelines and procedures.",
+        "effective_date": "2020-09-01"
+    },
+    {
+        "id": "reg_005",
+        "title": "Fair Housing and Discrimination",
+        "category": "Tenant Rights",
+        "content": "Discrimination based on race, color, religion, sex, national origin, familial status, or disability is prohibited. Equal access and reasonable accommodations required.",
+        "effective_date": "2021-01-01"
     }
 ]
 
