@@ -1,26 +1,26 @@
 {
   "short_name": "ContractGuard AI",
-  "name": "ContractGuard AI - Real Estate Legal Assistant",
-  "description": "AI-powered legal protection for real estate contracts by Leys Karabaş",
+  "name": "ContractGuard AI - Professional Legal Analysis",
+  "description": "AI-powered legal document analysis for real estate and law firms by Leys Karabaş",
   "icons": [
     {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "https://static.prod-images.emergentagent.com/jobs/cba660fd-2c12-4137-9982-41539741c48f/images/0c6c3fcaeb11807fa87f75eb01a85aece11b4d2fe23fdb3b89dfc263d272c909.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
     },
     {
-      "src": "logo192.png",
+      "src": "https://static.prod-images.emergentagent.com/jobs/cba660fd-2c12-4137-9982-41539741c48f/images/5159ce70be4e7ed661ec7b6768858574be8d52f6498aea43d93fabeda74defd3.png",
       "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "logo512.png",
-      "type": "image/png",
-      "sizes": "512x512"
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
-  "theme_color": "#020617",
-  "background_color": "#020617"
+  "theme_color": "#38BDF8",
+  "background_color": "#020617",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "categories": ["business", "finance", "productivity"]
 }
