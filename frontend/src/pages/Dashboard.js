@@ -18,6 +18,7 @@ export default function Dashboard() {
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [dragActive, setDragActive] = useState(false);
+  const [documentType, setDocumentType] = useState('general');
 
   useEffect(() => {
     // Skip auth check if user data was passed from AuthCallback
