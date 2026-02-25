@@ -1,20 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { Upload, FileText, Shield, Settings, LogOut, Loader2, AlertCircle, CheckCircle2, TrendingUp } from 'lucide-react';
+import { Upload, FileText, Home, Settings, LogOut, Loader2, AlertCircle, CheckCircle2, TrendingUp, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t, language, toggleLanguage } = useLanguage();
   const [user, setUser] = useState(location.state?.user || null);
   const [isAuthenticated, setIsAuthenticated] = useState(location.state?.user ? true : null);
   const [contracts, setContracts] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [dragActive, setDragActive] = useState(false);
 
   useEffect(() => {
     // Skip auth check if user data was passed from AuthCallback
