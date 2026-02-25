@@ -212,24 +212,36 @@ export default function Dashboard() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-6 py-12">
-        {/* Upload Section */}
+        {/* Upload Section with Drag & Drop */}
         <div data-testid="upload-section" className="mb-12">
-          <div className="glass-card-heavy rounded-lg p-12 text-center border-2 border-dashed border-slate-700 hover:border-primary transition-colors">
+          <div 
+            className={`glass-card-heavy rounded-lg p-12 text-center border-2 border-dashed transition-all ${
+              dragActive ? 'border-primary bg-primary/5' : 'border-slate-700 hover:border-primary'
+            }`}
+            onDragEnter={handleDrag}
+            onDragLeave={handleDrag}
+            onDragOver={handleDrag}
+            onDrop={handleDrop}
+          >
             <div className="max-w-xl mx-auto">
               <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Upload className="w-8 h-8 text-primary" />
               </div>
               
-              <h2 className="text-2xl font-serif font-bold mb-3">Upload Contract for Analysis</h2>
+              <h2 className="text-2xl font-serif font-bold mb-3">{t('uploadContract')}</h2>
               <p className="text-slate-400 text-sm mb-6">
-                Upload a PDF contract to check compliance against the latest regulations
+                {t('uploadDescription')}
+              </p>
+              
+              <p className="text-slate-500 text-sm mb-6">
+                {t('dragDrop')}
               </p>
               
               <input
                 type="file"
                 id="file-upload"
                 accept=".pdf"
-                onChange={handleFileUpload}
+                onChange={handleFileChange}
                 disabled={uploading}
                 className="hidden"
                 data-testid="file-upload-input"
@@ -244,9 +256,9 @@ export default function Dashboard() {
                 >
                   <span>
                     {uploading ? (
-                      <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Uploading...</>
+                      <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> {t('uploading')}</>
                     ) : (
-                      <><Upload className="w-5 h-5 mr-2" /> Select PDF File</>
+                      <><Upload className="w-5 h-5 mr-2" /> {t('selectFile')}</>
                     )}
                   </span>
                 </Button>
@@ -256,7 +268,11 @@ export default function Dashboard() {
                 <div className="mt-4 p-4 bg-accent/10 border border-accent/30 rounded-md">
                   <AlertCircle className="w-5 h-5 text-accent inline mr-2" />
                   <span className="text-sm text-accent">
-                    Free plan: 1 contract per month. <button onClick={() => navigate('/subscription')} className="underline font-bold">Upgrade for unlimited</button>
+                    {language === 'en' ? (
+                      <>Free plan: 1 contract per month. <button onClick={() => navigate('/subscription')} className="underline font-bold">Upgrade for unlimited</button></>
+                    ) : (
+                      <>Ücretsiz plan: Ayda 1 sözleşme. <button onClick={() => navigate('/subscription')} className="underline font-bold">Sınırsız için yükselt</button></>
+                    )}
                   </span>
                 </div>
               )}
@@ -266,7 +282,7 @@ export default function Dashboard() {
 
         {/* Recent Contracts */}
         <div data-testid="contracts-list">
-          <h3 className="text-2xl font-serif font-bold mb-6">Recent Contracts</h3>
+          <h3 className="text-2xl font-serif font-bold mb-6">{t('recentContracts')}</h3>
           
           {contracts.length === 0 ? (
             <div className="glass-card rounded-lg p-12 text-center">
