@@ -1,6 +1,7 @@
 import '@/App.css';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
+import { LanguageProvider } from '@/contexts/LanguageContext';
 import Landing from '@/pages/Landing';
 import AuthCallback from '@/pages/AuthCallback';
 import Dashboard from '@/pages/Dashboard';
@@ -29,12 +30,14 @@ function AppRouter() {
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <AppRouter />
-        <Toaster position="top-right" theme="dark" />
-      </BrowserRouter>
-    </div>
+    <LanguageProvider>
+      <div className="App">
+        <BrowserRouter>
+          <AppRouter />
+          <Toaster position="top-right" theme="dark" />
+        </BrowserRouter>
+      </div>
+    </LanguageProvider>
   );
 }
 
