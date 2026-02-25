@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import { Shield, FileCheck, Bell, TrendingUp, Lock, Zap, ArrowRight, CheckCircle2, Home, AlertTriangle, DollarSign, Globe } from 'lucide-react';
+import { Shield, FileCheck, Bell, TrendingUp, Lock, Zap, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useLanguage } from '@/contexts/LanguageContext';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 export default function Landing() {
-  const { t, language, toggleLanguage } = useLanguage();
-
   const handleLogin = () => {
     // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
     const redirectUrl = window.location.origin + '/dashboard';
@@ -20,27 +17,16 @@ export default function Landing() {
       <nav className="fixed top-0 w-full z-50 glass-card border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Home className="w-8 h-8 text-primary" />
-            <span className="text-xl font-serif font-bold">{t('appName')}</span>
+            <Shield className="w-8 h-8 text-primary" />
+            <span className="text-xl font-serif font-bold">LegalComply</span>
           </div>
-          <div className="flex items-center space-x-4">
-            <Button
-              variant="ghost"
-              onClick={toggleLanguage}
-              data-testid="language-toggle"
-              className="hover:bg-slate-800 text-slate-300"
-            >
-              <Globe className="w-4 h-4 mr-2" />
-              {language === 'en' ? 'TR' : 'EN'}
-            </Button>
-            <Button 
-              onClick={handleLogin}
-              data-testid="nav-login-button"
-              className="bg-primary hover:bg-primary-hover text-slate-950 font-bold rounded-md shadow-glow"
-            >
-              {t('signIn')}
-            </Button>
-          </div>
+          <Button 
+            onClick={handleLogin}
+            data-testid="nav-login-button"
+            className="bg-primary hover:bg-primary-hover text-slate-950 font-bold rounded-md shadow-glow"
+          >
+            Sign In
+          </Button>
         </div>
       </nav>
 
@@ -56,12 +42,13 @@ export default function Landing() {
                 data-testid="hero-heading"
                 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold leading-tight tracking-tight"
               >
-                {t('heroTitle')}
-                <span className="gradient-text block mt-2">{t('heroSubtitle')}</span>
+                Ensure Legal Compliance
+                <span className="gradient-text block mt-2">with AI Precision</span>
               </h1>
               
               <p className="text-base sm:text-lg text-slate-400 max-w-xl">
-                {t('heroDescription')}
+                Upload your contracts and instantly compare them against the latest regulations. 
+                Stay compliant, avoid penalties, and protect your business.
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4">
@@ -70,14 +57,14 @@ export default function Landing() {
                   data-testid="hero-cta-button"
                   className="bg-accent hover:bg-accent-hover text-white font-serif text-lg px-8 py-6 rounded-sm"
                 >
-                  {t('getStarted')}
+                  Get Started
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Button>
                 <Button
                   variant="outline"
                   className="border-slate-700 hover:bg-slate-800 text-slate-200 font-medium px-8 py-6 rounded-md"
                 >
-                  {t('viewDemo')}
+                  View Demo
                 </Button>
               </div>
               
@@ -85,15 +72,15 @@ export default function Landing() {
               <div className="flex items-center space-x-6 pt-8 border-t border-slate-800">
                 <div className="flex items-center space-x-2">
                   <CheckCircle2 className="w-5 h-5 text-success" />
-                  <span className="text-sm text-slate-400">GDPR</span>
+                  <span className="text-sm text-slate-400">GDPR Compliant</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <CheckCircle2 className="w-5 h-5 text-success" />
-                  <span className="text-sm text-slate-400">SOC 2</span>
+                  <span className="text-sm text-slate-400">SOC 2 Certified</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <CheckCircle2 className="w-5 h-5 text-success" />
-                  <span className="text-sm text-slate-400">{t('bankSecurity')}</span>
+                  <span className="text-sm text-slate-400">Bank-Grade Security</span>
                 </div>
               </div>
             </div>
@@ -115,74 +102,74 @@ export default function Landing() {
       <section className="py-24 bg-slate-900/50">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold mb-4">{t('whyChoose')}</h2>
-            <p className="text-slate-400 text-base">{language === 'en' ? 'Specialized for Real Estate Contracts' : 'Gayrimenkul Sözleşmelerine Özel'}</p>
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold mb-4">Why Choose LegalComply?</h2>
+            <p className="text-slate-400 text-base">Comprehensive compliance checking powered by cutting-edge AI</p>
           </div>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Feature 1 - AI Analysis */}
+            {/* Feature 1 */}
             <div data-testid="feature-ai-analysis" className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
               <div className="w-12 h-12 bg-primary/20 rounded-md flex items-center justify-center mb-6">
                 <Zap className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="text-xl font-bold mb-3 font-serif">{t('aiAnalysis')}</h3>
+              <h3 className="text-xl font-bold mb-3 font-serif">AI-Powered Analysis</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                {t('aiAnalysisDesc')}
+                Advanced GPT-5.2 model analyzes your contracts against thousands of regulations in seconds.
               </p>
             </div>
             
-            {/* Feature 2 - Risk Detection */}
-            <div data-testid="feature-risk-detection" className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
-              <div className="w-12 h-12 bg-danger/20 rounded-md flex items-center justify-center mb-6">
-                <AlertTriangle className="w-6 h-6 text-danger" />
-              </div>
-              <h3 className="text-xl font-bold mb-3 font-serif">{t('riskDetection')}</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
-                {t('riskDetectionDesc')}
-              </p>
-            </div>
-            
-            {/* Feature 3 - Financial Analysis */}
-            <div data-testid="feature-financial" className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
-              <div className="w-12 h-12 bg-accent/20 rounded-md flex items-center justify-center mb-6">
-                <DollarSign className="w-6 h-6 text-accent" />
-              </div>
-              <h3 className="text-xl font-bold mb-3 font-serif">{t('financialObligations')}</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
-                {language === 'en' ? 'Extract and summarize all financial terms, deposits, and payment schedules.' : 'Tüm mali şartları, depozitoları ve ödeme takvimlerini çıkarın ve özetleyin.'}
-              </p>
-            </div>
-            
-            {/* Feature 4 - Real-time Alerts */}
-            <div className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
+            {/* Feature 2 */}
+            <div data-testid="feature-realtime-alerts" className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
               <div className="w-12 h-12 bg-accent/20 rounded-md flex items-center justify-center mb-6">
                 <Bell className="w-6 h-6 text-accent" />
               </div>
-              <h3 className="text-xl font-bold mb-3 font-serif">{t('realtimeAlerts')}</h3>
+              <h3 className="text-xl font-bold mb-3 font-serif">Real-Time Alerts</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                {t('realtimeAlertsDesc')}
+                Get instant notifications when new regulations affect your contracts via email and push.
               </p>
             </div>
             
-            {/* Feature 5 - Detailed Reports */}
+            {/* Feature 3 */}
+            <div data-testid="feature-security" className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
+              <div className="w-12 h-12 bg-success/20 rounded-md flex items-center justify-center mb-6">
+                <Lock className="w-6 h-6 text-success" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 font-serif">Bank-Grade Security</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">
+                Your contracts are encrypted end-to-end. We never share your data with third parties.
+              </p>
+            </div>
+            
+            {/* Feature 4 */}
             <div className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
               <div className="w-12 h-12 bg-primary/20 rounded-md flex items-center justify-center mb-6">
                 <FileCheck className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="text-xl font-bold mb-3 font-serif">{t('detailedReports')}</h3>
+              <h3 className="text-xl font-bold mb-3 font-serif">Detailed Reports</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                {t('detailedReportsDesc')}
+                Receive comprehensive compliance reports with actionable recommendations.
               </p>
             </div>
             
-            {/* Feature 6 - Security */}
+            {/* Feature 5 */}
+            <div className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
+              <div className="w-12 h-12 bg-accent/20 rounded-md flex items-center justify-center mb-6">
+                <TrendingUp className="w-6 h-6 text-accent" />
+              </div>
+              <h3 className="text-xl font-bold mb-3 font-serif">Continuous Monitoring</h3>
+              <p className="text-slate-400 text-sm leading-relaxed">
+                Stay updated as regulations evolve. We track changes automatically.
+              </p>
+            </div>
+            
+            {/* Feature 6 */}
             <div className="glass-card rounded-lg p-8 hover:border-slate-600 transition-colors">
               <div className="w-12 h-12 bg-success/20 rounded-md flex items-center justify-center mb-6">
-                <Lock className="w-6 h-6 text-success" />
+                <Shield className="w-6 h-6 text-success" />
               </div>
-              <h3 className="text-xl font-bold mb-3 font-serif">{t('bankSecurity')}</h3>
+              <h3 className="text-xl font-bold mb-3 font-serif">Multi-Jurisdiction</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                {t('bankSecurityDesc')}
+                Coverage for GDPR, CCPA, labor laws, and more across multiple regions.
               </p>
             </div>
           </div>
@@ -193,30 +180,30 @@ export default function Landing() {
       <section className="py-24">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold mb-4">{t('simplePricing')}</h2>
-            <p className="text-slate-400 text-base">{language === 'en' ? 'Start free, upgrade when you\'re ready' : 'Ücretsiz başlayın, hazır olduğunuzda yükseltin'}</p>
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold mb-4">Simple, Transparent Pricing</h2>
+            <p className="text-slate-400 text-base">Start free, upgrade when you're ready</p>
           </div>
           
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {/* Free Plan */}
             <div data-testid="pricing-free" className="glass-card rounded-lg p-8">
-              <h3 className="text-2xl font-bold mb-2 font-serif">{t('freePlan')}</h3>
+              <h3 className="text-2xl font-bold mb-2 font-serif">Free</h3>
               <div className="mb-6">
                 <span className="text-4xl font-bold">$0</span>
-                <span className="text-slate-400">{t('perMonth')}</span>
+                <span className="text-slate-400">/month</span>
               </div>
               <ul className="space-y-3 mb-8">
                 <li className="flex items-start">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                  <span className="text-sm text-slate-300">{language === 'en' ? '1 contract analysis per month' : 'Ayda 1 sözleşme analizi'}</span>
+                  <span className="text-sm text-slate-300">1 contract analysis per month</span>
                 </li>
                 <li className="flex items-start">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                  <span className="text-sm text-slate-300">{language === 'en' ? 'Basic risk detection' : 'Temel risk tespiti'}</span>
+                  <span className="text-sm text-slate-300">Basic compliance checking</span>
                 </li>
                 <li className="flex items-start">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                  <span className="text-sm text-slate-300">{language === 'en' ? 'Email support' : 'E-posta desteği'}</span>
+                  <span className="text-sm text-slate-300">Email support</span>
                 </li>
               </ul>
               <Button
@@ -225,7 +212,7 @@ export default function Landing() {
                 data-testid="pricing-free-cta"
                 className="w-full border-slate-700 hover:bg-slate-800 text-slate-200"
               >
-                {language === 'en' ? 'Get Started Free' : 'Ücretsiz Başlayın'}
+                Get Started Free
               </Button>
             </div>
             
@@ -234,31 +221,31 @@ export default function Landing() {
               <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                 <span className="bg-accent text-slate-950 px-4 py-1 rounded-full text-sm font-bold">POPULAR</span>
               </div>
-              <h3 className="text-2xl font-bold mb-2 font-serif">{t('premiumPlan')}</h3>
+              <h3 className="text-2xl font-bold mb-2 font-serif">Premium</h3>
               <div className="mb-6">
                 <span className="text-4xl font-bold">$49</span>
-                <span className="text-slate-400">{t('perMonth')}</span>
+                <span className="text-slate-400">/month</span>
               </div>
               <ul className="space-y-3 mb-8">
                 <li className="flex items-start">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                  <span className="text-sm text-slate-300">{t('unlimitedAnalysis')}</span>
+                  <span className="text-sm text-slate-300">Unlimited contract analysis</span>
                 </li>
                 <li className="flex items-start">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                  <span className="text-sm text-slate-300">{t('advancedReports')}</span>
+                  <span className="text-sm text-slate-300">Advanced AI compliance reports</span>
                 </li>
                 <li className="flex items-start">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                  <span className="text-sm text-slate-300">{language === 'en' ? 'Real-time alerts (email + push)' : 'Anlık uyarılar (e-posta + push)'}</span>
+                  <span className="text-sm text-slate-300">Real-time alerts (email + push)</span>
                 </li>
                 <li className="flex items-start">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                  <span className="text-sm text-slate-300">{t('prioritySupport')}</span>
+                  <span className="text-sm text-slate-300">Priority support</span>
                 </li>
                 <li className="flex items-start">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                  <span className="text-sm text-slate-300">{t('apiAccess')}</span>
+                  <span className="text-sm text-slate-300">API access</span>
                 </li>
               </ul>
               <Button
@@ -266,7 +253,7 @@ export default function Landing() {
                 data-testid="pricing-premium-cta"
                 className="w-full bg-accent hover:bg-accent-hover text-white font-serif tracking-wide rounded-sm"
               >
-                {t('upgradeToPremium')}
+                Upgrade to Premium
               </Button>
             </div>
           </div>
@@ -277,17 +264,17 @@ export default function Landing() {
       <section className="py-24 bg-slate-900/50">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <h2 className="text-3xl sm:text-4xl font-serif font-bold mb-6">
-            {t('readyToProtect')}
+            Ready to Ensure Compliance?
           </h2>
           <p className="text-slate-400 text-base mb-8 max-w-2xl mx-auto">
-            {language === 'en' ? 'Join property owners and tenants protecting their interests with AI-powered contract analysis.' : 'Yapay zeka destekli sözleşme analizi ile çıkarlarını koruyan mülk sahipleri ve kiracılara katılın.'}
+            Join hundreds of businesses protecting themselves from legal risks with AI-powered compliance checking.
           </p>
           <Button
             onClick={handleLogin}
             data-testid="final-cta-button"
             className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-lg px-10 py-6 rounded-md shadow-glow"
           >
-            {language === 'en' ? 'Start Free Trial' : 'Ücretsiz Denemeye Başla'}
+            Start Free Trial
             <ArrowRight className="ml-2 w-5 h-5" />
           </Button>
         </div>
@@ -298,11 +285,11 @@ export default function Landing() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="flex items-center space-x-2">
-              <Home className="w-6 h-6 text-primary" />
-              <span className="text-lg font-serif font-bold">{t('appName')}</span>
+              <Shield className="w-6 h-6 text-primary" />
+              <span className="text-lg font-serif font-bold">LegalComply</span>
             </div>
             <p className="text-sm text-slate-400">
-              © 2026 {t('appName')}. {language === 'en' ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}
+              © 2026 LegalComply. All rights reserved.
             </p>
           </div>
         </div>
