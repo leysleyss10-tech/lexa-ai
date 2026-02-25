@@ -480,7 +480,7 @@ async def create_subscription_checkout(checkout_request: SubscriptionCheckoutReq
     try:
         stripe_key = os.environ.get('STRIPE_API_KEY')
         host_url = checkout_request.origin_url
-        webhook_url = f"{os.environ.get('REACT_APP_BACKEND_URL', host_url)}/api/webhook/stripe"
+        webhook_url = f"{host_url}/api/webhook/stripe"
         
         stripe_checkout = StripeCheckout(api_key=stripe_key, webhook_url=webhook_url)
         
