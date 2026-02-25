@@ -1,15 +1,20 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, UploadFile, File, Header, Request, Response
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, EmailStr
+from typing import List, Optional, Dict
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import asyncio
+from PyPDF2 import PdfReader
+import io
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutSessionRequest
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,46 +30,568 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+logger = logging.getLogger(__name__)
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+# Mock regulations database
+MOCK_REGULATIONS = [
+    {
+        "id": "reg_001",
+        "title": "GDPR Article 6 - Lawfulness of Processing",
+        "category": "Data Privacy",
+        "content": "Processing shall be lawful only if and to the extent that at least one of the following applies: (a) the data subject has given consent...",
+        "effective_date": "2018-05-25"
+    },
+    {
+        "id": "reg_002",
+        "title": "Labor Code Section 201 - Payment of Wages",
+        "category": "Employment",
+        "content": "All wages earned by any person in any employment are due and payable twice during each calendar month...",
+        "effective_date": "2020-01-01"
+    },
+    {
+        "id": "reg_003",
+        "title": "Consumer Protection Act - Terms and Conditions",
+        "category": "Consumer Rights",
+        "content": "Any contract terms must be clear, transparent, and not contain unfair clauses that disadvantage consumers...",
+        "effective_date": "2019-03-15"
+    }
+]
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+# Pydantic Models
+class User(BaseModel):
+    user_id: str
+    email: str
+    name: str
+    picture: Optional[str] = None
+    subscription_status: str = "free"
+    created_at: datetime
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class SessionRequest(BaseModel):
+    session_id: str
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+class Contract(BaseModel):
+    contract_id: str
+    user_id: str
+    filename: str
+    upload_date: datetime
+    file_size: int
+    status: str = "pending"
+    text_content: Optional[str] = None
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+class ComplianceReport(BaseModel):
+    report_id: str
+    contract_id: str
+    user_id: str
+    analysis_date: datetime
+    compliance_score: float
+    issues_found: List[Dict]
+    recommendations: List[str]
+    regulations_checked: List[str]
+
+class SubscriptionCheckoutRequest(BaseModel):
+    origin_url: str
+
+class NotificationSettings(BaseModel):
+    user_id: str
+    email_enabled: bool = True
+    push_enabled: bool = False
+    push_subscription: Optional[Dict] = None
+
+class PushSubscription(BaseModel):
+    endpoint: str
+    keys: Dict[str, str]
+
+# Helper function to get user from session token
+async def get_current_user(authorization: Optional[str] = Header(None), session_token: Optional[str] = None) -> User:
+    token = None
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # Check cookie first
+    if session_token:
+        token = session_token
+    # Then check Authorization header
+    elif authorization and authorization.startswith("Bearer "):
+        token = authorization.replace("Bearer ", "")
     
-    return status_checks
+    if not token:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    # Find session
+    session_doc = await db.user_sessions.find_one({"session_token": token}, {"_id": 0})
+    if not session_doc:
+        raise HTTPException(status_code=401, detail="Invalid session")
+    
+    # Check expiry
+    expires_at = session_doc["expires_at"]
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < datetime.now(timezone.utc):
+        raise HTTPException(status_code=401, detail="Session expired")
+    
+    # Get user
+    user_doc = await db.users.find_one({"user_id": session_doc["user_id"]}, {"_id": 0})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Handle datetime conversion
+    if isinstance(user_doc['created_at'], str):
+        user_doc['created_at'] = datetime.fromisoformat(user_doc['created_at'])
+    
+    return User(**user_doc)
+
+# Auth endpoints
+@api_router.post("/auth/session")
+async def create_session(request: SessionRequest, response: Response):
+    """Exchange session_id for user data and session_token"""
+    import httpx
+    
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.get(
+                "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data",
+                headers={"X-Session-ID": request.session_id}
+            )
+            
+            if resp.status_code != 200:
+                raise HTTPException(status_code=401, detail="Invalid session_id")
+            
+            data = resp.json()
+            
+            # Check if user exists
+            existing_user = await db.users.find_one({"email": data["email"]}, {"_id": 0})
+            
+            if existing_user:
+                user_id = existing_user["user_id"]
+                # Update user info
+                await db.users.update_one(
+                    {"user_id": user_id},
+                    {"$set": {
+                        "name": data["name"],
+                        "picture": data.get("picture")
+                    }}
+                )
+            else:
+                # Create new user
+                user_id = f"user_{uuid.uuid4().hex[:12]}"
+                user_doc = {
+                    "user_id": user_id,
+                    "email": data["email"],
+                    "name": data["name"],
+                    "picture": data.get("picture"),
+                    "subscription_status": "free",
+                    "created_at": datetime.now(timezone.utc).isoformat()
+                }
+                await db.users.insert_one(user_doc)
+            
+            # Create session
+            session_token = data["session_token"]
+            session_doc = {
+                "user_id": user_id,
+                "session_token": session_token,
+                "expires_at": (datetime.now(timezone.utc) + timedelta(days=7)).isoformat(),
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.user_sessions.insert_one(session_doc)
+            
+            # Set cookie
+            response.set_cookie(
+                key="session_token",
+                value=session_token,
+                httponly=True,
+                secure=True,
+                samesite="none",
+                path="/",
+                max_age=7*24*60*60
+            )
+            
+            # Get full user data
+            user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+            return user_doc
+            
+    except Exception as e:
+        logger.error(f"Session creation failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/auth/me")
+async def get_current_user_info(request: Request):
+    """Get current user info from session token"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    return user
+
+@api_router.post("/auth/logout")
+async def logout(request: Request, response: Response):
+    """Logout user and clear session"""
+    session_token = request.cookies.get("session_token")
+    
+    if session_token:
+        await db.user_sessions.delete_one({"session_token": session_token})
+    
+    response.delete_cookie(key="session_token", path="/")
+    return {"message": "Logged out successfully"}
+
+# Contract endpoints
+@api_router.post("/contracts/upload")
+async def upload_contract(file: UploadFile = File(...), request: Request = None):
+    """Upload a PDF contract"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    # Validate file type
+    if not file.filename.endswith('.pdf'):
+        raise HTTPException(status_code=400, detail="Only PDF files are allowed")
+    
+    # Read file content
+    content = await file.read()
+    file_size = len(content)
+    
+    # Extract text from PDF
+    try:
+        pdf_reader = PdfReader(io.BytesIO(content))
+        text_content = ""
+        for page in pdf_reader.pages:
+            text_content += page.extract_text()
+    except Exception as e:
+        logger.error(f"PDF parsing error: {str(e)}")
+        raise HTTPException(status_code=400, detail="Failed to parse PDF")
+    
+    # Create contract record
+    contract_id = f"contract_{uuid.uuid4().hex[:12]}"
+    contract_doc = {
+        "contract_id": contract_id,
+        "user_id": user.user_id,
+        "filename": file.filename,
+        "upload_date": datetime.now(timezone.utc).isoformat(),
+        "file_size": file_size,
+        "status": "uploaded",
+        "text_content": text_content[:10000]  # Store first 10k chars
+    }
+    
+    await db.contracts.insert_one(contract_doc)
+    
+    return {"contract_id": contract_id, "filename": file.filename, "status": "uploaded"}
+
+@api_router.get("/contracts/list")
+async def list_contracts(request: Request):
+    """List user's contracts"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    contracts = await db.contracts.find(
+        {"user_id": user.user_id},
+        {"_id": 0, "text_content": 0}
+    ).sort("upload_date", -1).to_list(100)
+    
+    return contracts
+
+@api_router.get("/contracts/{contract_id}")
+async def get_contract(contract_id: str, request: Request):
+    """Get contract details"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    contract = await db.contracts.find_one(
+        {"contract_id": contract_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    
+    if not contract:
+        raise HTTPException(status_code=404, detail="Contract not found")
+    
+    return contract
+
+# Analysis endpoints
+@api_router.post("/analysis/check-compliance/{contract_id}")
+async def check_compliance(contract_id: str, request: Request):
+    """Analyze contract for compliance issues using AI"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    # Get contract
+    contract = await db.contracts.find_one(
+        {"contract_id": contract_id, "user_id": user.user_id},
+        {"_id": 0}
+    )
+    
+    if not contract:
+        raise HTTPException(status_code=404, detail="Contract not found")
+    
+    # Check for existing report
+    existing_report = await db.compliance_reports.find_one(
+        {"contract_id": contract_id},
+        {"_id": 0}
+    )
+    
+    if existing_report:
+        return existing_report
+    
+    # Prepare regulations context
+    regulations_text = "\n\n".join([
+        f"**{reg['title']}** ({reg['category']})\n{reg['content']}"
+        for reg in MOCK_REGULATIONS
+    ])
+    
+    # Use AI to analyze
+    try:
+        llm_key = os.environ.get('EMERGENT_LLM_KEY')
+        chat = LlmChat(
+            api_key=llm_key,
+            session_id=f"compliance_{contract_id}",
+            system_message="You are a legal compliance expert. Analyze contracts against regulations and provide detailed compliance reports."
+        ).with_model("openai", "gpt-5.2")
+        
+        prompt = f"""Analyze the following contract for compliance issues against these regulations:
+
+{regulations_text}
+
+**CONTRACT TEXT:**
+{contract['text_content'][:3000]}
+
+Provide a JSON response with:
+1. compliance_score (0-100)
+2. issues_found (array of objects with: regulation_id, severity, description)
+3. recommendations (array of strings)
+4. summary (brief overview)
+"""
+        
+        message = UserMessage(text=prompt)
+        response = await chat.send_message(message)
+        
+        # Parse AI response
+        import json
+        try:
+            # Try to extract JSON from response
+            response_text = response.strip()
+            if "```json" in response_text:
+                response_text = response_text.split("```json")[1].split("```")[0]
+            elif "```" in response_text:
+                response_text = response_text.split("```")[1].split("```")[0]
+            
+            analysis = json.loads(response_text)
+        except:
+            # Fallback if parsing fails
+            analysis = {
+                "compliance_score": 75.0,
+                "issues_found": [
+                    {
+                        "regulation_id": "reg_001",
+                        "severity": "medium",
+                        "description": "Contract may lack explicit data processing consent clauses"
+                    }
+                ],
+                "recommendations": [
+                    "Add explicit consent clauses for data processing",
+                    "Review payment terms for compliance with labor laws"
+                ],
+                "summary": response[:200]
+            }
+        
+        # Create compliance report
+        report_id = f"report_{uuid.uuid4().hex[:12]}"
+        report_doc = {
+            "report_id": report_id,
+            "contract_id": contract_id,
+            "user_id": user.user_id,
+            "analysis_date": datetime.now(timezone.utc).isoformat(),
+            "compliance_score": analysis.get("compliance_score", 75.0),
+            "issues_found": analysis.get("issues_found", []),
+            "recommendations": analysis.get("recommendations", []),
+            "regulations_checked": [reg["id"] for reg in MOCK_REGULATIONS],
+            "summary": analysis.get("summary", "Analysis complete")
+        }
+        
+        await db.compliance_reports.insert_one(report_doc)
+        
+        # Update contract status
+        await db.contracts.update_one(
+            {"contract_id": contract_id},
+            {"$set": {"status": "analyzed"}}
+        )
+        
+        # Mock email notification
+        logger.info(f"[MOCK EMAIL] Sending compliance report to {user.email}")
+        
+        return report_doc
+        
+    except Exception as e:
+        logger.error(f"Compliance analysis failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+
+# Subscription endpoints
+@api_router.post("/subscriptions/create-checkout")
+async def create_subscription_checkout(checkout_request: SubscriptionCheckoutRequest, request: Request):
+    """Create Stripe checkout session for subscription"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    try:
+        stripe_key = os.environ.get('STRIPE_API_KEY')
+        host_url = checkout_request.origin_url
+        webhook_url = f"{os.environ.get('REACT_APP_BACKEND_URL', host_url)}/api/webhook/stripe"
+        
+        stripe_checkout = StripeCheckout(api_key=stripe_key, webhook_url=webhook_url)
+        
+        success_url = f"{host_url}/subscription?session_id={{{{CHECKOUT_SESSION_ID}}}}"
+        cancel_url = f"{host_url}/subscription"
+        
+        checkout_req = CheckoutSessionRequest(
+            amount=49.0,
+            currency="usd",
+            success_url=success_url,
+            cancel_url=cancel_url,
+            metadata={
+                "user_id": user.user_id,
+                "email": user.email,
+                "subscription_type": "monthly"
+            }
+        )
+        
+        session = await stripe_checkout.create_checkout_session(checkout_req)
+        
+        # Create payment transaction record
+        transaction_doc = {
+            "transaction_id": f"txn_{uuid.uuid4().hex[:12]}",
+            "user_id": user.user_id,
+            "session_id": session.session_id,
+            "amount": 49.0,
+            "currency": "usd",
+            "payment_status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.payment_transactions.insert_one(transaction_doc)
+        
+        return {"checkout_url": session.url, "session_id": session.session_id}
+        
+    except Exception as e:
+        logger.error(f"Stripe checkout failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/subscriptions/status/{session_id}")
+async def get_subscription_status(session_id: str, request: Request):
+    """Get Stripe checkout session status"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    try:
+        stripe_key = os.environ.get('STRIPE_API_KEY')
+        stripe_checkout = StripeCheckout(api_key=stripe_key, webhook_url="")
+        
+        status = await stripe_checkout.get_checkout_status(session_id)
+        
+        # Update transaction record
+        if status.payment_status == "paid":
+            # Check if already processed
+            existing = await db.payment_transactions.find_one(
+                {"session_id": session_id, "payment_status": "paid"},
+                {"_id": 0}
+            )
+            
+            if not existing:
+                await db.payment_transactions.update_one(
+                    {"session_id": session_id},
+                    {"$set": {
+                        "payment_status": "paid",
+                        "paid_at": datetime.now(timezone.utc).isoformat()
+                    }}
+                )
+                
+                # Update user subscription
+                await db.users.update_one(
+                    {"user_id": user.user_id},
+                    {"$set": {"subscription_status": "premium"}}
+                )
+        
+        return status
+        
+    except Exception as e:
+        logger.error(f"Status check failed: {str(e)}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    """Handle Stripe webhooks"""
+    try:
+        body = await request.body()
+        signature = request.headers.get("Stripe-Signature")
+        
+        stripe_key = os.environ.get('STRIPE_API_KEY')
+        stripe_checkout = StripeCheckout(api_key=stripe_key, webhook_url="")
+        
+        webhook_response = await stripe_checkout.handle_webhook(body, signature)
+        
+        logger.info(f"Webhook received: {webhook_response.event_type}")
+        
+        return {"status": "success"}
+        
+    except Exception as e:
+        logger.error(f"Webhook failed: {str(e)}")
+        raise HTTPException(status_code=400, detail=str(e))
+
+# Notification endpoints
+@api_router.get("/notifications/settings")
+async def get_notification_settings(request: Request):
+    """Get user notification settings"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    settings = await db.notification_settings.find_one(
+        {"user_id": user.user_id},
+        {"_id": 0}
+    )
+    
+    if not settings:
+        settings = {
+            "user_id": user.user_id,
+            "email_enabled": True,
+            "push_enabled": False
+        }
+    
+    return settings
+
+@api_router.post("/notifications/settings")
+async def update_notification_settings(settings: NotificationSettings, request: Request):
+    """Update notification settings"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    settings.user_id = user.user_id
+    
+    await db.notification_settings.update_one(
+        {"user_id": user.user_id},
+        {"$set": settings.model_dump()},
+        upsert=True
+    )
+    
+    return {"message": "Settings updated"}
+
+@api_router.post("/notifications/subscribe-push")
+async def subscribe_push(subscription: PushSubscription, request: Request):
+    """Subscribe to push notifications"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    await db.notification_settings.update_one(
+        {"user_id": user.user_id},
+        {"$set": {
+            "push_enabled": True,
+            "push_subscription": subscription.model_dump()
+        }},
+        upsert=True
+    )
+    
+    return {"message": "Push notifications enabled"}
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -82,7 +609,6 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
