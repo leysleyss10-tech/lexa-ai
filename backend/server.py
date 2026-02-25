@@ -428,27 +428,61 @@ async def check_compliance(contract_id: str, request: Request):
     if existing_report:
         return existing_report
     
-    # Prepare regulations context
+    # Prepare regulations context based on document type
+    doc_type = contract.get("document_type", "general")
+    
+    # Get relevant regulations
+    if doc_type in MOCK_REGULATIONS:
+        relevant_regs = MOCK_REGULATIONS[doc_type]
+    else:
+        # For general, use all regulations
+        relevant_regs = []
+        for category_regs in MOCK_REGULATIONS.values():
+            relevant_regs.extend(category_regs)
+    
     regulations_text = "\n\n".join([
         f"**{reg['title']}** ({reg['category']})\n{reg['content']}"
-        for reg in MOCK_REGULATIONS
+        for reg in relevant_regs
     ])
     
-    # Use AI to analyze for real estate
+    # Determine analysis focus based on document type
+    doc_type_labels = {
+        "real_estate": "REAL ESTATE (Lease/Rental)",
+        "commercial": "COMMERCIAL CONTRACT",
+        "employment": "EMPLOYMENT AGREEMENT",
+        "nda": "NON-DISCLOSURE AGREEMENT",
+        "litigation": "LITIGATION DOCUMENT",
+        "general": "LEGAL DOCUMENT"
+    }
+    
+    doc_label = doc_type_labels.get(doc_type, "LEGAL DOCUMENT")
+    
+    # Use AI to analyze with adaptive expertise
     try:
         llm_key = os.environ.get('EMERGENT_LLM_KEY')
+        
+        # Adaptive system message
+        system_messages = {
+            "real_estate": "You are a real estate legal expert specializing in property transactions, lease agreements, and landlord-tenant law.",
+            "commercial": "You are a commercial contracts expert specializing in business agreements, vendor contracts, and procurement.",
+            "employment": "You are an employment law expert specializing in employment agreements, non-competes, and workplace policies.",
+            "nda": "You are a confidentiality and IP law expert specializing in non-disclosure agreements and trade secrets.",
+            "litigation": "You are a litigation expert specializing in court documents, legal pleadings, and discovery.",
+            "general": "You are a comprehensive legal expert with expertise across all areas of law including contracts, employment, real estate, and litigation."
+        }
+        
         chat = LlmChat(
             api_key=llm_key,
             session_id=f"compliance_{contract_id}",
-            system_message="You are a real estate legal expert specializing in property lease agreements, rental contracts, and landlord-tenant law. Analyze documents for risks, missing clauses, and financial obligations."
+            system_message=system_messages.get(doc_type, system_messages["general"])
         ).with_model("openai", "gpt-5.2")
         
-        prompt = f"""Analyze this REAL ESTATE contract against current regulations and best practices:
+        prompt = f"""Analyze this {doc_label} against current regulations and legal best practices:
 
-**REGULATIONS:**
+**RELEVANT REGULATIONS:**
 {regulations_text}
 
-**CONTRACT TEXT:**
+**DOCUMENT TEXT:**
 {contract['text_content'][:3000]}
 
 Provide a comprehensive JSON response with:
