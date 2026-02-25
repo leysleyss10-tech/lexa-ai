@@ -296,13 +296,45 @@ export default function Landing() {
       {/* Footer */}
       <footer className="border-t border-slate-800 py-12">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="flex items-center space-x-2">
-              <Home className="w-6 h-6 text-primary" />
-              <span className="text-lg font-serif font-bold">{t('appName')}</span>
+          <div className="grid md:grid-cols-3 gap-8 mb-8">
+            {/* Brand */}
+            <div>
+              <div className="flex items-center space-x-2 mb-4">
+                <Home className="w-6 h-6 text-primary" />
+                <span className="text-lg font-serif font-bold">ContractGuard AI</span>
+              </div>
+              <p className="text-sm text-slate-400">
+                {language === 'en' 
+                  ? 'AI-powered legal protection for real estate contracts.' 
+                  : 'Gayrimenkul sözleşmeleri için yapay zeka destekli yasal koruma.'}
+              </p>
             </div>
+            
+            {/* Links */}
+            <div>
+              <h4 className="font-bold mb-4 text-slate-200">{language === 'en' ? 'Product' : 'Ürün'}</h4>
+              <ul className="space-y-2 text-sm text-slate-400">
+                <li><button onClick={handleLogin} className="hover:text-primary transition-colors">{language === 'en' ? 'Dashboard' : 'Panel'}</button></li>
+                <li><button onClick={handleLogin} className="hover:text-primary transition-colors">{language === 'en' ? 'Pricing' : 'Fiyatlandırma'}</button></li>
+              </ul>
+            </div>
+            
+            {/* Founder */}
+            <div>
+              <h4 className="font-bold mb-4 text-slate-200">{language === 'en' ? 'Team' : 'Ekip'}</h4>
+              <div className="text-sm">
+                <p className="text-slate-200 font-medium">Leys Karabaş</p>
+                <p className="text-slate-400">{language === 'en' ? 'Founder' : 'Kurucu'}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <p className="text-sm text-slate-400">
-              © 2026 {t('appName')}. {language === 'en' ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}
+              © 2026 ContractGuard AI. {language === 'en' ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}
+            </p>
+            <p className="text-sm text-slate-500">
+              {language === 'en' ? 'Built with' : 'İle oluşturuldu'} ❤️ {language === 'en' ? 'by Leys Karabaş' : 'Leys Karabaş tarafından'}
             </p>
           </div>
         </div>
