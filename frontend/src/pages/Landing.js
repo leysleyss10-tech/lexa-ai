@@ -1,63 +1,9 @@
-import { useState, useEffect } from 'react';
-import { Home, FileCheck, Shield, Building2, Briefcase, FileText, Scale, ArrowRight, CheckCircle2, Globe, Zap, Lock, AlertTriangle, Download, X, Smartphone } from 'lucide-react';
+import { Shield, Building2, Scale, ArrowRight, CheckCircle2, Globe, Zap, Lock, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-
 export default function Landing() {
   const { t, language, toggleLanguage } = useLanguage();
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [showInstallBanner, setShowInstallBanner] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
-  const [showIOSInstructions, setShowIOSInstructions] = useState(false);
-
-  useEffect(() => {
-    // Check if iOS
-    const iOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-    setIsIOS(iOS);
-
-    // Check if already installed
-    const isInstalled = window.matchMedia('(display-mode: standalone)').matches;
-    
-    if (!isInstalled && !iOS) {
-      // Show banner after 2 seconds on non-iOS
-      setTimeout(() => setShowInstallBanner(true), 2000);
-    }
-
-    // Listen for PWA install prompt
-    const handleBeforeInstallPrompt = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-      setShowInstallBanner(true);
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    };
-  }, []);
-
-  const handleInstallClick = async () => {
-    if (isIOS) {
-      setShowIOSInstructions(true);
-      return;
-    }
-
-    if (!deferredPrompt) {
-      return;
-    }
-
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    
-    if (outcome === 'accepted') {
-      setShowInstallBanner(false);
-    }
-    
-    setDeferredPrompt(null);
-  };
 
   const handleLogin = () => {
     const redirectUrl = window.location.origin + '/dashboard';
@@ -66,63 +12,6 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-50">
-      {/* PWA Install Banner */}
-      {showInstallBanner && !showIOSInstructions && (
-        <div className="fixed top-20 right-6 z-50 glass-card-heavy border-2 border-primary/50 rounded-lg p-4 max-w-sm shadow-glow animate-in slide-in-from-right">
-          <button
-            onClick={() => setShowInstallBanner(false)}
-            className="absolute top-2 right-2 text-slate-400 hover:text-slate-200"
-          >
-            <X className="w-4 h-4" />
-          </button>
-          <div className="flex items-start space-x-3">
-            <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center flex-shrink-0">
-              <Smartphone className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1">
-              <h4 className="font-bold text-sm mb-1">{t('installApp')}</h4>
-              <p className="text-xs text-slate-400 mb-3">{t('installInstructions')}</p>
-              <Button
-                onClick={handleInstallClick}
-                size="sm"
-                className="w-full bg-primary hover:bg-primary-hover text-slate-950 font-bold"
-              >
-                <Download className="w-4 h-4 mr-2" />
-                {isIOS ? t('addToHomeScreen') : t('installApp')}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* iOS Install Instructions Modal */}
-      {showIOSInstructions && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/80">
-          <div className="glass-card-heavy rounded-lg p-6 max-w-md border-2 border-primary/50">
-            <div className="flex justify-between items-start mb-4">
-              <h3 className="text-xl font-bold">{language === 'en' ? 'Install on iOS' : 'iOS\'ta Yükle'}</h3>
-              <button onClick={() => setShowIOSInstructions(false)} className="text-slate-400 hover:text-slate-200">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="space-y-4 text-sm text-slate-300">
-              <div className="flex items-start space-x-3">
-                <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 text-primary font-bold text-xs">1</div>
-                <p>{language === 'en' ? 'Tap the Share button in Safari' : 'Safari\'de Paylaş düğmesine dokunun'} (⬆️)</p>
-              </div>
-              <div className="flex items-start space-x-3">
-                <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 text-primary font-bold text-xs">2</div>
-                <p>{language === 'en' ? 'Scroll and tap "Add to Home Screen"' : '"Ana Ekrana Ekle" seçeneğine dokunun'}</p>
-              </div>
-              <div className="flex items-start space-x-3">
-                <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0 text-primary font-bold text-xs">3</div>
-                <p>{language === 'en' ? 'Tap "Add" to install' : 'Yüklemek için "Ekle" düğmesine dokunun'}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-40 glass-card border-b border-slate-800/50 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -134,14 +23,6 @@ export default function Landing() {
             </div>
           </div>
           <div className="flex items-center space-x-4">
-            <Button
-              variant="ghost"
-              onClick={handleInstallClick}
-              className="hidden md:flex hover:bg-slate-800 text-slate-300 border border-slate-700"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              {t('installApp')}
-            </Button>
             <Button
               variant="ghost"
               onClick={toggleLanguage}
@@ -190,29 +71,18 @@ export default function Landing() {
               : 'Gayrimenkul sözleşmeleri, ticari anlaşmalar ve tüm hukuki belgeler için kurumsal düzeyde yapay zeka analizi. Profesyonellerin güvendiği platform.'}
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              onClick={handleLogin}
-              size="lg"
-              className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-lg px-8 py-6 rounded-md shadow-glow"
-            >
-              {language === 'en' ? 'Start Free Trial' : 'Ücretsiz Denemeye Başla'}
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
-            <Button
-              onClick={handleInstallClick}
-              size="lg"
-              variant="outline"
-              className="border-slate-700 hover:bg-slate-800 text-slate-200 font-medium px-8 py-6 rounded-md"
-            >
-              <Download className="mr-2 w-5 h-5" />
-              {t('installApp')}
-            </Button>
-          </div>
+          <Button
+            onClick={handleLogin}
+            size="lg"
+            className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-lg px-8 py-6 rounded-md shadow-glow"
+          >
+            {language === 'en' ? 'Start Free Trial' : 'Ücretsiz Denemeye Başla'}
+            <ArrowRight className="ml-2 w-5 h-5" />
+          </Button>
         </div>
       </section>
 
-      {/* Two Module Cards - Premium Design */}
+      {/* Two Module Cards */}
       <section className="py-20 bg-gradient-to-b from-slate-900/30 to-slate-950">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-12">
@@ -330,16 +200,16 @@ export default function Landing() {
             {/* Free Plan */}
             <div data-testid="pricing-free" className="glass-card rounded-xl p-6 border border-slate-800 hover:border-slate-700 transition-all">
               <div className="text-center mb-6">
-                <h3 className="text-xl font-bold mb-2">{t('freePlan')}</h3>
+                <h3 className="text-xl font-bold mb-2">{language === 'en' ? 'Free Plan' : 'Ücretsiz Plan'}</h3>
                 <div className="mb-4">
                   <span className="text-4xl font-bold">₺0</span>
-                  <span className="text-slate-400 text-sm">{t('perMonth')}</span>
+                  <span className="text-slate-400 text-sm">{language === 'en' ? '/month' : '/ay'}</span>
                 </div>
               </div>
               <ul className="space-y-3 mb-6">
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{t('limitedAnalysis')}</span>
+                  <span className="text-slate-300">{language === 'en' ? '1 limited contract analysis' : '1 sınırlı sözleşme analizi'}</span>
                 </li>
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-slate-600 mt-0.5 mr-2 flex-shrink-0" />
@@ -361,16 +231,16 @@ export default function Landing() {
                 <span className="bg-primary text-slate-950 px-3 py-1 rounded-full text-xs font-bold">{language === 'en' ? 'REALTORS' : 'EMLAKÇILAR'}</span>
               </div>
               <div className="text-center mb-6 mt-2">
-                <h3 className="text-xl font-bold mb-2">{t('realtorPlan')}</h3>
+                <h3 className="text-xl font-bold mb-2">{language === 'en' ? 'Individual Realtor' : 'Bireysel Emlakçı'}</h3>
                 <div className="mb-4">
                   <span className="text-4xl font-bold">₺1.500</span>
-                  <span className="text-slate-400 text-sm">{t('perMonth')}</span>
+                  <span className="text-slate-400 text-sm">{language === 'en' ? '/month' : '/ay'}</span>
                 </div>
               </div>
               <ul className="space-y-3 mb-6">
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{t('propertyAnalyses')}</span>
+                  <span className="text-slate-300">{language === 'en' ? '10 property contract analyses' : '10 gayrimenkul sözleşme analizi'}</span>
                 </li>
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
@@ -385,7 +255,7 @@ export default function Landing() {
                 onClick={handleLogin}
                 className="w-full bg-primary hover:bg-primary-hover text-slate-950 font-bold"
               >
-                {t('choosePlan')}
+                {language === 'en' ? 'Choose Plan' : 'Planı Seç'}
               </Button>
             </div>
 
@@ -395,45 +265,45 @@ export default function Landing() {
                 <span className="bg-accent text-slate-950 px-3 py-1 rounded-full text-xs font-bold">{language === 'en' ? 'POPULAR' : 'POPÜLER'}</span>
               </div>
               <div className="text-center mb-6 mt-2">
-                <h3 className="text-xl font-bold mb-2">{t('lawyerPlan')}</h3>
+                <h3 className="text-xl font-bold mb-2">{language === 'en' ? 'Professional Lawyer' : 'Profesyonel Avukat'}</h3>
                 <div className="mb-4">
                   <span className="text-4xl font-bold">₺5.000</span>
-                  <span className="text-slate-400 text-sm">{t('perMonth')}</span>
+                  <span className="text-slate-400 text-sm">{language === 'en' ? '/month' : '/ay'}</span>
                 </div>
               </div>
               <ul className="space-y-3 mb-6">
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{t('unlimitedAnalysis')}</span>
+                  <span className="text-slate-300">{language === 'en' ? 'Unlimited legal document analysis' : 'Sınırsız hukuki belge analizi'}</span>
                 </li>
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{t('petitionReview')}</span>
+                  <span className="text-slate-300">{language === 'en' ? 'Petition review & risk reports' : 'Dilekçe incelemesi & risk raporları'}</span>
                 </li>
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{t('prioritySupport')}</span>
+                  <span className="text-slate-300">{language === 'en' ? 'Priority support' : 'Öncelikli destek'}</span>
                 </li>
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{t('apiAccess')}</span>
+                  <span className="text-slate-300">{language === 'en' ? 'API access' : 'API erişimi'}</span>
                 </li>
               </ul>
               <Button
                 onClick={handleLogin}
                 className="w-full bg-accent hover:bg-accent-hover text-white font-bold"
               >
-                {t('choosePlan')}
+                {language === 'en' ? 'Choose Plan' : 'Planı Seç'}
               </Button>
             </div>
 
             {/* Enterprise */}
             <div data-testid="pricing-enterprise" className="glass-card rounded-xl p-6 border border-slate-700 hover:border-slate-600 transition-all">
               <div className="text-center mb-6">
-                <h3 className="text-xl font-bold mb-2">{t('enterprisePlan')}</h3>
+                <h3 className="text-xl font-bold mb-2">{language === 'en' ? 'Enterprise / Law Firm' : 'Kurumsal / Hukuk Bürosu'}</h3>
                 <div className="mb-4">
                   <span className="text-4xl font-bold">₺15.000</span>
-                  <span className="text-slate-400 text-sm">{t('perMonth')}</span>
+                  <span className="text-slate-400 text-sm">{language === 'en' ? '/month' : '/ay'}</span>
                 </div>
               </div>
               <ul className="space-y-3 mb-6">
@@ -443,7 +313,7 @@ export default function Landing() {
                 </li>
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{t('multiUser')}</span>
+                  <span className="text-slate-300">{language === 'en' ? 'Multi-user access for teams' : 'Ekipler için çoklu kullanıcı erişimi'}</span>
                 </li>
                 <li className="flex items-start text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
@@ -459,14 +329,14 @@ export default function Landing() {
                 variant="outline"
                 className="w-full border-slate-600 hover:bg-slate-800 text-slate-200"
               >
-                {t('contactSales')}
+                {language === 'en' ? 'Contact Sales' : 'Satış Ekibi İle İletişime Geç'}
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Key Features - Premium */}
+      {/* Key Features */}
       <section className="py-24 bg-gradient-to-b from-slate-900/30 to-slate-950">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
@@ -507,16 +377,14 @@ export default function Landing() {
               ? 'Join thousands of legal professionals and real estate experts using AI-powered analysis.'
               : 'Yapay zeka destekli analiz kullanan binlerce hukuk profesyoneline ve gayrimenkul uzmanına katılın.'}
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button
-              onClick={handleLogin}
-              size="lg"
-              className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-lg px-10 py-6 rounded-md shadow-glow"
-            >
-              {language === 'en' ? 'Start Free Trial' : 'Ücretsiz Deneme Başlat'}
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
-          </div>
+          <Button
+            onClick={handleLogin}
+            size="lg"
+            className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-lg px-10 py-6 rounded-md shadow-glow"
+          >
+            {language === 'en' ? 'Start Free Trial' : 'Ücretsiz Deneme Başlat'}
+            <ArrowRight className="ml-2 w-5 h-5" />
+          </Button>
         </div>
       </section>
 
@@ -535,9 +403,6 @@ export default function Landing() {
                   ? 'Professional legal document analysis platform trusted by real estate professionals and law firms across Turkey.' 
                   : 'Türkiye genelindeki gayrimenkul profesyonelleri ve hukuk bürolarının güvendiği profesyonel hukuki belge analiz platformu.'}
               </p>
-              <div className="flex items-center space-x-4">
-                <span className="text-xs text-slate-500">© 2026 ContractGuard AI</span>
-              </div>
             </div>
             
             {/* Links */}
@@ -546,7 +411,6 @@ export default function Landing() {
               <ul className="space-y-2 text-sm text-slate-400">
                 <li><button onClick={handleLogin} className="hover:text-primary transition-colors">{language === 'en' ? 'Real Estate Analysis' : 'Gayrimenkul Analizi'}</button></li>
                 <li><button onClick={handleLogin} className="hover:text-primary transition-colors">{language === 'en' ? 'Legal Document Analysis' : 'Hukuki Belge Analizi'}</button></li>
-                <li><button onClick={() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-primary transition-colors">{language === 'en' ? 'Pricing' : 'Fiyatlandırma'}</button></li>
               </ul>
             </div>
             
@@ -562,7 +426,7 @@ export default function Landing() {
           
           <div className="pt-8 border-t border-slate-800/50 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <p className="text-sm text-slate-500">
-              {language === 'en' ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}
+              © 2026 ContractGuard AI. {language === 'en' ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}
             </p>
             <p className="text-sm text-slate-500 flex items-center">
               {language === 'en' ? 'Built with' : 'İle oluşturuldu'} <span className="text-red-500 mx-1">❤</span> {language === 'en' ? 'by Leys Karabaş' : 'Leys Karabaş tarafından'}
