@@ -1,6 +1,7 @@
 import { Shield, Building2, Scale, ArrowRight, CheckCircle2, Globe, Zap, Lock, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
+import PWAInstallPrompt from '@/components/PWAInstallPrompt';
 
 export default function Landing() {
   const { t, language, toggleLanguage } = useLanguage();
