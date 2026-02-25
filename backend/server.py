@@ -32,44 +32,110 @@ api_router = APIRouter(prefix="/api")
 
 logger = logging.getLogger(__name__)
 
-# Mock Real Estate regulations database
-MOCK_REGULATIONS = [
-    {
-        "id": "reg_001",
-        "title": "Residential Lease Agreement Requirements",
-        "category": "Tenant Rights",
-        "content": "All residential leases must include: property description, rent amount and due date, security deposit terms, maintenance responsibilities, termination notice period (minimum 30 days), and habitability warranties.",
-        "effective_date": "2020-01-01"
-    },
-    {
-        "id": "reg_002",
-        "title": "Security Deposit Regulations",
-        "category": "Financial Protection",
-        "content": "Security deposits cannot exceed 2 months' rent. Must be held in separate escrow account. Landlord must return deposit within 30 days with itemized deductions. Interest accrual may be required.",
-        "effective_date": "2019-06-15"
-    },
-    {
-        "id": "reg_003",
-        "title": "Landlord Maintenance Obligations",
-        "category": "Property Maintenance",
-        "content": "Landlords must maintain structural integrity, plumbing, heating, electrical systems, and ensure property meets health/safety codes. 24-hour notice required for non-emergency entry.",
-        "effective_date": "2018-03-10"
-    },
-    {
-        "id": "reg_004",
-        "title": "Eviction and Termination Procedures",
-        "category": "Legal Process",
-        "content": "Proper written notice required for eviction. Cannot evict without court order. Retaliation evictions prohibited. Must follow jurisdiction-specific timelines and procedures.",
-        "effective_date": "2020-09-01"
-    },
-    {
-        "id": "reg_005",
-        "title": "Fair Housing and Discrimination",
-        "category": "Tenant Rights",
-        "content": "Discrimination based on race, color, religion, sex, national origin, familial status, or disability is prohibited. Equal access and reasonable accommodations required.",
-        "effective_date": "2021-01-01"
-    }
-]
+# Comprehensive Legal regulations database (Real Estate + General Legal)
+MOCK_REGULATIONS = {
+    "real_estate": [
+        {
+            "id": "reg_re_001",
+            "title": "Residential Lease Agreement Requirements",
+            "category": "Real Estate - Tenant Rights",
+            "content": "All residential leases must include: property description, rent amount and due date, security deposit terms, maintenance responsibilities, termination notice period (minimum 30 days), and habitability warranties.",
+            "effective_date": "2020-01-01"
+        },
+        {
+            "id": "reg_re_002",
+            "title": "Security Deposit Regulations",
+            "category": "Real Estate - Financial Protection",
+            "content": "Security deposits cannot exceed 2 months' rent. Must be held in separate escrow account. Landlord must return deposit within 30 days with itemized deductions.",
+            "effective_date": "2019-06-15"
+        },
+        {
+            "id": "reg_re_003",
+            "title": "Property Disclosure Requirements",
+            "category": "Real Estate - Compliance",
+            "content": "Sellers must disclose all material defects, environmental hazards, and property history. Failure to disclose can result in contract voidance and legal liability.",
+            "effective_date": "2021-03-10"
+        }
+    ],
+    "commercial": [
+        {
+            "id": "reg_com_001",
+            "title": "Contract Formation Requirements",
+            "category": "Commercial - Contract Law",
+            "content": "Valid contracts require: offer, acceptance, consideration, mutual consent, legal purpose, and capacity. Written contracts required for amounts over $500.",
+            "effective_date": "2018-01-01"
+        },
+        {
+            "id": "reg_com_002",
+            "title": "Force Majeure Clauses",
+            "category": "Commercial - Risk Management",
+            "content": "Force majeure provisions must clearly define triggering events, notification procedures, and remedies. COVID-19 has expanded interpretation of unforeseeable circumstances.",
+            "effective_date": "2020-05-01"
+        },
+        {
+            "id": "reg_com_003",
+            "title": "Indemnification Standards",
+            "category": "Commercial - Liability",
+            "content": "Indemnity clauses must be clear, mutual where appropriate, and comply with state limitations. Cannot indemnify for own gross negligence or intentional misconduct.",
+            "effective_date": "2019-09-15"
+        }
+    ],
+    "employment": [
+        {
+            "id": "reg_emp_001",
+            "title": "At-Will Employment Disclaimer",
+            "category": "Employment - Termination",
+            "content": "Employment agreements must clearly state at-will nature unless specific term/cause provisions apply. Implied contract exceptions must be avoided in handbooks.",
+            "effective_date": "2020-01-01"
+        },
+        {
+            "id": "reg_emp_002",
+            "title": "Non-Compete Restrictions",
+            "category": "Employment - Post-Employment",
+            "content": "Non-compete clauses must be reasonable in time, geography, and scope. Many jurisdictions limit enforceability. California generally prohibits most non-competes.",
+            "effective_date": "2021-07-01"
+        },
+        {
+            "id": "reg_emp_003",
+            "title": "Wage and Hour Compliance",
+            "category": "Employment - Compensation",
+            "content": "Must comply with FLSA standards: minimum wage, overtime (1.5x for 40+ hours), proper classification (exempt vs non-exempt), and accurate recordkeeping.",
+            "effective_date": "2019-03-01"
+        }
+    ],
+    "nda": [
+        {
+            "id": "reg_nda_001",
+            "title": "Confidential Information Definition",
+            "category": "NDA - Scope",
+            "content": "NDAs must clearly define confidential information. Include exceptions: publicly available, independently developed, or rightfully received from third parties.",
+            "effective_date": "2020-06-01"
+        },
+        {
+            "id": "reg_nda_002",
+            "title": "Duration and Termination",
+            "category": "NDA - Terms",
+            "content": "Confidentiality obligations should have reasonable time limits (typically 2-5 years). Perpetual terms may be unenforceable. Include clear return/destruction provisions.",
+            "effective_date": "2019-11-15"
+        }
+    ],
+    "litigation": [
+        {
+            "id": "reg_lit_001",
+            "title": "Statute of Limitations",
+            "category": "Litigation - Timing",
+            "content": "Contract claims typically: 4-6 years written, 2-3 years oral. Personal injury: 1-3 years. Fraud: 2-4 years from discovery. Must file within applicable period.",
+            "effective_date": "2020-01-01"
+        },
+        {
+            "id": "reg_lit_002",
+            "title": "Discovery Obligations",
+            "category": "Litigation - Procedure",
+            "content": "Parties must preserve relevant evidence, respond to discovery requests timely, and supplement responses. Failure can result in sanctions or adverse inference.",
+            "effective_date": "2021-02-01"
+        }
+    ]
+}
 
 # Pydantic Models
 class User(BaseModel):
