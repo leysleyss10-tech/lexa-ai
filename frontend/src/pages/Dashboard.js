@@ -147,11 +147,21 @@ export default function Dashboard() {
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Shield className="w-8 h-8 text-primary" />
-              <span className="text-xl font-serif font-bold">LegalComply</span>
+              <Home className="w-8 h-8 text-primary" />
+              <span className="text-xl font-serif font-bold">{t('appName')}</span>
             </div>
             
             <div className="flex items-center space-x-4">
+              <Button
+                variant="ghost"
+                onClick={toggleLanguage}
+                data-testid="nav-language-toggle"
+                className="hover:bg-slate-800 text-slate-300"
+              >
+                <Globe className="w-4 h-4 mr-2" />
+                {language === 'en' ? 'TR' : 'EN'}
+              </Button>
+              
               <Button
                 variant="outline"
                 onClick={() => navigate('/subscription')}
