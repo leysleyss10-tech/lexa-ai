@@ -155,6 +155,7 @@ class Contract(BaseModel):
     filename: str
     upload_date: datetime
     file_size: int
+    document_type: str = "general"  # real_estate, commercial, employment, nda, litigation, general
     status: str = "pending"
     text_content: Optional[str] = None
 
