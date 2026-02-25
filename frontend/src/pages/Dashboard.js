@@ -235,6 +235,36 @@ export default function Dashboard() {
                 {t('uploadDescription')}
               </p>
               
+              {/* Document Type Selector */}
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-slate-300 mb-3">
+                  {language === 'en' ? 'Document Type' : 'Belge Türü'}
+                </label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 max-w-2xl mx-auto">
+                  {[
+                    { value: 'real_estate', label: language === 'en' ? 'Real Estate' : 'Gayrimenkul', icon: '🏠' },
+                    { value: 'commercial', label: language === 'en' ? 'Commercial' : 'Ticari', icon: '💼' },
+                    { value: 'employment', label: language === 'en' ? 'Employment' : 'İstihdam', icon: '👔' },
+                    { value: 'nda', label: 'NDA', icon: '🤐' },
+                    { value: 'litigation', label: language === 'en' ? 'Litigation' : 'Dava', icon: '⚖️' },
+                    { value: 'general', label: language === 'en' ? 'General' : 'Genel', icon: '📄' }
+                  ].map((type) => (
+                    <button
+                      key={type.value}
+                      onClick={() => setDocumentType(type.value)}
+                      className={`px-4 py-3 rounded-md text-sm font-medium transition-all ${
+                        documentType === type.value
+                          ? 'bg-primary text-slate-950 shadow-glow'
+                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      }`}
+                    >
+                      <span className="mr-2">{type.icon}</span>
+                      {type.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              
               <p className="text-slate-500 text-sm mb-6">
                 {t('dragDrop')}
               </p>
