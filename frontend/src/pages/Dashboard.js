@@ -57,12 +57,11 @@ export default function Dashboard() {
     }
   };
 
-  const handleFileUpload = async (event) => {
-    const file = event.target.files?.[0];
+  const handleFileUpload = async (file) => {
     if (!file) return;
 
     if (!file.name.endsWith('.pdf')) {
-      toast.error('Please upload a PDF file');
+      toast.error(language === 'en' ? 'Please upload a PDF file' : 'Lütfen bir PDF dosyası yükleyin');
       return;
     }
 
@@ -80,18 +79,43 @@ export default function Dashboard() {
         }
       );
 
-      toast.success('Contract uploaded successfully!');
+      toast.success(language === 'en' ? 'Contract uploaded successfully!' : 'Sözleşme başarıyla yüklendi!');
       loadContracts();
       
       // Navigate to analysis page
       navigate(`/analysis/${response.data.contract_id}`);
     } catch (error) {
       console.error('Upload error:', error);
-      toast.error('Failed to upload contract');
+      toast.error(language === 'en' ? 'Failed to upload contract' : 'Sözleşme yüklenemedi');
     } finally {
       setUploading(false);
     }
   };
+
+  const handleFileChange = (event) => {
+    const file = event.target.files?.[0];
+    handleFileUpload(file);
+  };
+
+  const handleDrag = useCallback((e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  }, []);
+
+  const handleDrop = useCallback((e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFileUpload(e.dataTransfer.files[0]);
+    }
+  }, []);
 
   const handleLogout = async () => {
     try {
