@@ -488,19 +488,15 @@ async def check_compliance(contract_id: str, request: Request):
 Provide a comprehensive JSON response with:
 1. **compliance_score** (0-100): Overall safety and compliance rating
 2. **risk_factors**: Array of objects with:
-   - party_affected: "landlord" or "tenant"
+   - party_affected: "party_a", "party_b", "company", "employee", "disclosing_party", "receiving_party", etc.
    - severity: "high", "medium", or "low"
    - description: Detailed risk explanation
-3. **missing_clauses**: Array of strings listing mandatory clauses not found
-4. **financial_obligations**: Object with:
-   - rent_amount: Extracted rent amount
-   - security_deposit: Deposit amount and terms
-   - other_fees: Any additional fees
-   - payment_schedule: Payment terms
-5. **recommendations**: Array of strings with actionable advice
+3. **missing_clauses**: Array of strings listing important clauses not found
+4. **financial_obligations**: Object with relevant financial terms (adapt based on document type)
+5. **recommendations**: Array of strings with actionable legal advice
 6. **summary**: Brief 2-3 sentence overview in both English and Turkish
 
-Format as valid JSON."""
+Adapt your analysis to the specific document type. Format as valid JSON."""
         
         message = UserMessage(text=prompt)
         response = await chat.send_message(message)
