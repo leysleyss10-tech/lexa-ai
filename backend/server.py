@@ -518,33 +518,31 @@ Adapt your analysis to the specific document type. Format as valid JSON."""
                 "compliance_score": 75.0,
                 "risk_factors": [
                     {
-                        "party_affected": "tenant",
+                        "party_affected": "party_a",
                         "severity": "medium",
-                        "description": "Contract may lack explicit habitability warranties"
+                        "description": "Document may lack certain protective clauses or clear definitions"
                     },
                     {
-                        "party_affected": "landlord",
+                        "party_affected": "party_b",
                         "severity": "low",
-                        "description": "Entry notice requirements may not be clearly specified"
+                        "description": "Termination procedures may not be clearly specified"
                     }
                 ],
                 "missing_clauses": [
-                    "24-hour entry notice requirement",
-                    "Security deposit return timeline",
-                    "Maintenance responsibility breakdown"
+                    "Force majeure provisions",
+                    "Dispute resolution mechanism",
+                    "Governing law clause"
                 ],
                 "financial_obligations": {
-                    "rent_amount": "Not clearly specified",
-                    "security_deposit": "Terms unclear",
-                    "other_fees": "None identified",
-                    "payment_schedule": "Monthly (assumed)"
+                    "terms": "Financial terms require review",
+                    "payment_schedule": "Not clearly specified"
                 },
                 "recommendations": [
-                    "Add explicit 24-hour notice clause for landlord entry",
-                    "Specify security deposit return procedures",
-                    "Include detailed maintenance responsibilities"
+                    "Add clear definitions section",
+                    "Specify dispute resolution procedures",
+                    "Include termination and notice provisions"
                 ],
-                "summary": response[:300] if response else "Contract analyzed for real estate compliance"
+                "summary": response[:300] if response else "Legal document analyzed for compliance and risk factors"
             }
         
         # Create compliance report
@@ -553,6 +551,7 @@ Adapt your analysis to the specific document type. Format as valid JSON."""
             "report_id": report_id,
             "contract_id": contract_id,
             "user_id": user.user_id,
+            "document_type": doc_type,
             "analysis_date": datetime.now(timezone.utc).isoformat(),
             "compliance_score": analysis.get("compliance_score", 75.0),
             "risk_factors": analysis.get("risk_factors", []),
@@ -560,7 +559,7 @@ Adapt your analysis to the specific document type. Format as valid JSON."""
             "financial_obligations": analysis.get("financial_obligations", {}),
             "issues_found": analysis.get("risk_factors", []),  # For backward compatibility
             "recommendations": analysis.get("recommendations", []),
-            "regulations_checked": [reg["id"] for reg in MOCK_REGULATIONS],
+            "regulations_checked": [reg["id"] for reg in relevant_regs],
             "summary": analysis.get("summary", "Analysis complete")
         }
         
