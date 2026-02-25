@@ -1,0 +1,138 @@
+{
+  "identity": {
+    "name": "E1 - The Anti-AI Designer",
+    "mission": "Create a Legal SaaS that feels like a Swiss Bank vault—impenetrable, precise, and luxurious.",
+    "tone": "Authoritative, Minimalist, Trust-Inspiring",
+    "theme_mode": "dark",
+    "banned_patterns": [
+      "Generic 'Inter' font for headings",
+      "Center-aligned everything",
+      "Low-contrast gray text",
+      "Gradients that look like candy",
+      "Default Bootstrap/MUI look"
+    ]
+  },
+  "typography": {
+    "headings": {
+      "family": "Playfair Display, serif",
+      "usage": "Landing page hero, section titles, impact statements",
+      "weights": ["400", "700"],
+      "tracking": "-0.02em"
+    },
+    "body": {
+      "family": "Manrope, sans-serif",
+      "usage": "Dashboard UI, general text, form inputs",
+      "weights": ["400", "500", "600"]
+    },
+    "mono": {
+      "family": "JetBrains Mono, monospace",
+      "usage": "Contract clauses, code snippets, legal references",
+      "weights": ["400"]
+    }
+  },
+  "colors": {
+    "palette": {
+      "background": "#020617",
+      "surface": "#0F172A",
+      "surface_highlight": "#1E293B",
+      "text_primary": "#F8FAFC",
+      "text_secondary": "#94A3B8",
+      "primary": "#38BDF8",
+      "primary_hover": "#0EA5E9",
+      "accent": "#F59E0B",
+      "danger": "#EF4444",
+      "success": "#10B981",
+      "border": "#1E293B"
+    },
+    "gradients": {
+      "hero_glow": "radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 70%)",
+      "gold_glow": "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)",
+      "subtle_surface": "linear-gradient(180deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.5) 100%)"
+    },
+    "notes": "Deep Slate (#020617) is the canvas. Use Sky Blue (#38BDF8) sparingly for 'Active' states. Use Amber (#F59E0B) for 'Premium/Subscription' actions."
+  },
+  "visual_enhancers": {
+    "glassmorphism": {
+      "default": "backdrop-blur-xl bg-slate-900/70 border border-slate-700/50",
+      "heavy": "backdrop-blur-2xl bg-slate-950/80 border border-slate-800",
+      "hover": "hover:bg-slate-800/80 transition-all duration-300"
+    },
+    "shadows": {
+      "glow": "0 0 20px -5px rgba(56, 189, 248, 0.3)",
+      "card": "0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3)"
+    },
+    "borders": {
+      "tracing_beam": "Use a moving gradient border for 'Processing' states",
+      "crisp": "1px solid rgba(255, 255, 255, 0.1)"
+    }
+  },
+  "layout_strategies": {
+    "landing_page": {
+      "grid": "Bento Grid (Mode A - Tetris)",
+      "hero": "Asymmetrical. Left: Big Serif Headline. Right: 3D/Abstract Gavel Visual.",
+      "features": "Zig-zag layout with generous white space (padding-y-24)."
+    },
+    "dashboard": {
+      "grid": "High Density Grid (Mode B)",
+      "sidebar": "Slim, icon-heavy, collapsible.",
+      "cards": "Rectangular, sharp corners or small radius (rounded-md). No massive rounded corners."
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-slate-950 font-bold hover:bg-primary_hover rounded-md shadow-[0_0_15px_rgba(56,189,248,0.4)] transition-all",
+      "secondary": "border border-slate-700 hover:bg-slate-800 text-slate-200 rounded-md",
+      "cta": "bg-accent text-white hover:bg-amber-600 font-serif tracking-wide rounded-sm"
+    },
+    "inputs": {
+      "style": "bg-slate-950/50 border-b-2 border-slate-800 focus:border-primary focus:outline-none rounded-t-md px-4 py-3 text-slate-100 placeholder:text-slate-600 transition-colors"
+    },
+    "cards": {
+      "default": "bg-slate-900/50 border border-slate-800 rounded-lg p-6 hover:border-slate-600 transition-colors"
+    }
+  },
+  "images": {
+    "hero_main": {
+      "url": "https://images.unsplash.com/photo-1645570990200-2701a49d45ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGxlZ2FsJTIwZG9jdW1lbnQlMjBzZWN1cml0eSUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzcyMDA1OTI2fDA&ixlib=rb-4.1.0&q=85",
+      "description": "3D Judge Hammer on Black Background (Perfect for Dark Theme Hero)",
+      "alt": "Legal Authority Abstract"
+    },
+    "features": [
+      {
+        "url": "https://images.unsplash.com/photo-1767972464040-8bfee42d7bed?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzB8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGxlZ2FsJTIwZG9jdW1lbnQlMjBzZWN1cml0eSUyMHRlY2hub2xvZ3l8ZW58MHx8fHwxNzcyMDA1OTI2fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Lock on keyboard - Security Feature",
+        "alt": "Security Compliance"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1736939681295-bb2e6759dddc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBsYXd5ZXIlMjBvZmZpY2UlMjBwcm9mZXNzaW9uYWx8ZW58MHx8fHwxNzcyMDA1OTI2fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Woman holding folder - Document Management",
+        "alt": "Document Organization"
+      }
+    ],
+    "placeholders": {
+      "user_avatar": "https://images.unsplash.com/photo-1657727534676-cac1bb160d64?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBsYXd5ZXIlMjBvZmZpY2UlMjBwcm9mZXNzaW9uYWx8ZW58MHx8fHwxNzcyMDA1OTI2fDA&ixlib=rb-4.1.0&q=85"
+    }
+  },
+  "accessibility": {
+    "contrast": "Text must satisfy WCAG AA (4.5:1). Use Slate-200 on Slate-900.",
+    "focus_states": "Visible ring-2 ring-primary ring-offset-2 ring-offset-slate-950",
+    "motion": "Respect prefers-reduced-motion. Wrap heavy animations in motion.div with variants."
+  },
+  "instructions_to_main_agent": [
+    "INSTALL FONTS: Add '@fontsource/playfair-display', '@fontsource/manrope', '@fontsource/jetbrains-mono' to package.json.",
+    "SETUP TAILWIND: Extend the theme with the colors defined above. Use CSS variables for flexibility.",
+    "MARKETING PAGE: Do NOT use Shadcn cards for the landing page. Use raw HTML/Tailwind with the 'Bento' grid logic.",
+    "DASHBOARD: Use Shadcn components but OVERRIDE the default white background to Slate-900.",
+    "CONTRACT VIEWER: Use a split-screen layout. Left: PDF Viewer. Right: AI Analysis (Chat interface).",
+    "NOTIFICATIONS: Use 'sonner' for toast notifications. Style them as dark glass toasts.",
+    "PWA: Ensure 'manifest.json' is configured with the 'Deep Blue' theme color.",
+    "STRIPE: Use a 'Pricing' component with a Gold border for the $49/mo plan to highlight it."
+  ],
+  "universal_guidelines": [
+    "Don't make generic centered layouts.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable."
+  ]
+}
