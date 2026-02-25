@@ -316,8 +316,12 @@ async def logout(request: Request, response: Response):
 
 # Contract endpoints
 @api_router.post("/contracts/upload")
-async def upload_contract(file: UploadFile = File(...), request: Request = None):
-    """Upload a PDF contract"""
+async def upload_contract(
+    file: UploadFile = File(...),
+    document_type: str = "general",
+    request: Request = None
+):
+    """Upload a legal document"""
     session_token = request.cookies.get("session_token")
     authorization = request.headers.get("authorization")
     user = await get_current_user(authorization=authorization, session_token=session_token)
@@ -325,6 +329,11 @@ async def upload_contract(file: UploadFile = File(...), request: Request = None)
     # Validate file type
     if not file.filename.endswith('.pdf'):
         raise HTTPException(status_code=400, detail="Only PDF files are allowed")
+    
+    # Validate document type
+    valid_types = ["real_estate", "commercial", "employment", "nda", "litigation", "general"]
+    if document_type not in valid_types:
+        document_type = "general"
     
     # Read file content
     content = await file.read()
@@ -348,13 +357,19 @@ async def upload_contract(file: UploadFile = File(...), request: Request = None)
         "filename": file.filename,
         "upload_date": datetime.now(timezone.utc).isoformat(),
         "file_size": file_size,
+        "document_type": document_type,
         "status": "uploaded",
         "text_content": text_content[:10000]  # Store first 10k chars
     }
     
     await db.contracts.insert_one(contract_doc)
     
-    return {"contract_id": contract_id, "filename": file.filename, "status": "uploaded"}
+    return {
+        "contract_id": contract_id,
+        "filename": file.filename,
+        "document_type": document_type,
+        "status": "uploaded"
+    }
 
 @api_router.get("/contracts/list")
 async def list_contracts(request: Request):
