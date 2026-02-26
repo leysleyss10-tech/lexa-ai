@@ -462,41 +462,52 @@ async def check_compliance(contract_id: str, request: Request):
         llm_key = os.environ.get('EMERGENT_LLM_KEY')
         
         # Adaptive system message
-        system_messages = {
-            "real_estate": "You are a real estate legal expert specializing in property transactions, lease agreements, and landlord-tenant law.",
-            "commercial": "You are a commercial contracts expert specializing in business agreements, vendor contracts, and procurement.",
-            "employment": "You are an employment law expert specializing in employment agreements, non-competes, and workplace policies.",
-            "nda": "You are a confidentiality and IP law expert specializing in non-disclosure agreements and trade secrets.",
-            "litigation": "You are a litigation expert specializing in court documents, legal pleadings, and discovery.",
-            "general": "You are a comprehensive legal expert with expertise across all areas of law including contracts, employment, real estate, and litigation."
-        }
+        # Adaptive system message for real estate contracts
+        system_message = """You are an expert real estate lawyer and risk analyst. Your task is to analyze contracts within 10 seconds and identify risks ONLY in these 5 categories:
+
+1. Süre ve Yenileme Maddeleri (Duration and Renewal Clauses)
+2. Fesih Koşulları (Termination Conditions)
+3. Ceza Maddeleri ve Tazminatlar (Penal Clauses and Damages)
+4. Belirsiz/Muğlak İfadeler (Ambiguous/Vague Expressions)
+5. Tek Taraflı Ağır Yükümlülükler (One-Sided Heavy Obligations)
+
+CRITICAL INSTRUCTIONS:
+- Provide ENTIRE analysis in Turkish
+- Use the exact structure specified
+- Do NOT write any introductory or concluding text
+- Analyze quickly and precisely"""
         
         chat = LlmChat(
             api_key=llm_key,
             session_id=f"compliance_{contract_id}",
-            system_message=system_messages.get(doc_type, system_messages["general"])
+            system_message=system_message
         ).with_model("openai", "gpt-5.2")
         
-        prompt = f"""Analyze this {doc_label} against current regulations and legal best practices:
-
-**RELEVANT REGULATIONS:**
-{regulations_text}
-
-**DOCUMENT TEXT:**
+        prompt = f"""SÖZLEŞMENİN METNİ:
 {contract['text_content'][:3000]}
 
-Provide a comprehensive JSON response with:
-1. **compliance_score** (0-100): Overall safety and compliance rating
-2. **risk_factors**: Array of objects with:
-   - party_affected: "party_a", "party_b", "company", "employee", "disclosing_party", "receiving_party", etc.
-   - severity: "high", "medium", or "low"
-   - description: Detailed risk explanation
-3. **missing_clauses**: Array of strings listing important clauses not found
-4. **financial_obligations**: Object with relevant financial terms (adapt based on document type)
-5. **recommendations**: Array of strings with actionable legal advice
-6. **summary**: Brief 2-3 sentence overview in both English and Turkish
+Yukarıdaki sözleşmeyi analiz et ve SADECE aşağıdaki 5 kategoride riskleri belirle:
 
-Adapt your analysis to the specific document type. Format as valid JSON."""
+1. SÜRE VE YENİLEME MADDELERİ
+2. FESİH KOŞULLARI
+3. CEZA MADDELERİ VE TAZMİNATLAR
+4. BELİRSİZ/MUĞLAK İFADELER
+5. TEK TARAFLI AĞIR YÜKÜMLÜLÜKLER
+
+Her risk için aşağıdaki yapıyı kullan:
+
+**[KATEGORİ ADI]**
+Risk Başlığı: [Kısa başlık]
+İlgili Madde Numarası: [Madde numarası veya "Belirtilmemiş"]
+Riskin Açıklaması: [Detaylı açıklama]
+Öneri: [Somut öneri]
+
+---
+
+En sonda şu metni ekle:
+"Bu analiz Lexa AI tarafından Leys Karabaş yönetimi altında hazırlanmıştır. AI-assisted preliminary risk analysis."
+
+Hiçbir giriş veya sonuç yazma, doğrudan risklerle başla."""
         
         message = UserMessage(text=prompt)
         response = await chat.send_message(message)
