@@ -171,6 +171,21 @@ export default function ContractAnalysis() {
               </div>
             </div>
 
+            {/* Turkish Risk Analysis */}
+            {report.analysis_text && (
+              <div className="glass-card rounded-lg p-8">
+                <h3 className="text-2xl font-serif font-bold mb-6 flex items-center">
+                  <Shield className="w-6 h-6 mr-3 text-primary" />
+                  Risk Analiz Raporu
+                </h3>
+                <div className="prose prose-invert max-w-none">
+                  <div className="text-slate-300 whitespace-pre-wrap leading-relaxed font-sans text-sm">
+                    {report.analysis_text}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Issues Found */}
             <div className="glass-card rounded-lg p-8">
               <h3 className="text-2xl font-serif font-bold mb-6 flex items-center">
