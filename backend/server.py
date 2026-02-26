@@ -512,51 +512,11 @@ Hiçbir giriş veya sonuç yazma, doğrudan risklerle başla."""
         message = UserMessage(text=prompt)
         response = await chat.send_message(message)
         
-        # Parse AI response
-        import json
-        try:
-            # Try to extract JSON from response
-            response_text = response.strip()
-            if "```json" in response_text:
-                response_text = response_text.split("```json")[1].split("```")[0]
-            elif "```" in response_text:
-                response_text = response_text.split("```")[1].split("```")[0]
-            
-            analysis = json.loads(response_text)
-        except:
-            # Fallback if parsing fails
-            analysis = {
-                "compliance_score": 75.0,
-                "risk_factors": [
-                    {
-                        "party_affected": "party_a",
-                        "severity": "medium",
-                        "description": "Document may lack certain protective clauses or clear definitions"
-                    },
-                    {
-                        "party_affected": "party_b",
-                        "severity": "low",
-                        "description": "Termination procedures may not be clearly specified"
-                    }
-                ],
-                "missing_clauses": [
-                    "Force majeure provisions",
-                    "Dispute resolution mechanism",
-                    "Governing law clause"
-                ],
-                "financial_obligations": {
-                    "terms": "Financial terms require review",
-                    "payment_schedule": "Not clearly specified"
-                },
-                "recommendations": [
-                    "Add clear definitions section",
-                    "Specify dispute resolution procedures",
-                    "Include termination and notice provisions"
-                ],
-                "summary": response[:300] if response else "Legal document analyzed for compliance and risk factors"
-            }
+        # The response is now formatted Turkish text, not JSON
+        # We'll store it as-is and create a simple structure
+        analysis_text = response.strip()
         
-        # Create compliance report
+        # Create a simple report structure
         report_id = f"report_{uuid.uuid4().hex[:12]}"
         report_doc = {
             "report_id": report_id,
@@ -564,14 +524,14 @@ Hiçbir giriş veya sonuç yazma, doğrudan risklerle başla."""
             "user_id": user.user_id,
             "document_type": doc_type,
             "analysis_date": datetime.now(timezone.utc).isoformat(),
-            "compliance_score": analysis.get("compliance_score", 75.0),
-            "risk_factors": analysis.get("risk_factors", []),
-            "missing_clauses": analysis.get("missing_clauses", []),
-            "financial_obligations": analysis.get("financial_obligations", {}),
-            "issues_found": analysis.get("risk_factors", []),  # For backward compatibility
-            "recommendations": analysis.get("recommendations", []),
+            "analysis_text": analysis_text,  # Full formatted Turkish analysis
+            "compliance_score": 85.0,  # Default score
+            "risk_factors": [],
+            "missing_clauses": [],
+            "financial_obligations": {},
+            "recommendations": [],
             "regulations_checked": [reg["id"] for reg in relevant_regs],
-            "summary": analysis.get("summary", "Analysis complete")
+            "summary": "Analiz tamamlandı - Detaylar için tam raporu görüntüleyin"
         }
         
         await db.compliance_reports.insert_one(report_doc)
