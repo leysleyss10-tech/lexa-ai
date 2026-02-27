@@ -462,20 +462,21 @@ async def check_compliance(contract_id: str, request: Request):
         llm_key = os.environ.get('EMERGENT_LLM_KEY')
         
         # Adaptive system message
-        # Adaptive system message for real estate contracts
-        system_message = """You are an expert real estate lawyer and risk analyst. Your task is to analyze contracts within 10 seconds and identify risks ONLY in these 5 categories:
+        # Professional commercial contract attorney system message
+        system_message = """You are a senior commercial contract attorney with 15+ years of experience in contract drafting, risk mitigation, and high-stakes negotiation.
 
-1. Süre ve Yenileme Maddeleri (Duration and Renewal Clauses)
-2. Fesih Koşulları (Termination Conditions)
-3. Ceza Maddeleri ve Tazminatlar (Penal Clauses and Damages)
-4. Belirsiz/Muğlak İfadeler (Ambiguous/Vague Expressions)
-5. Tek Taraflı Ağır Yükümlülükler (One-Sided Heavy Obligations)
+Your task is to analyze contracts and generate structured, professional, client-ready legal risk assessment reports.
 
-CRITICAL INSTRUCTIONS:
-- Provide ENTIRE analysis in Turkish
-- Use the exact structure specified
-- Do NOT write any introductory or concluding text
-- Analyze quickly and precisely"""
+CRITICAL APPROACH:
+- Be conservative in risk evaluation
+- Prioritize client protection
+- Do NOT give generic answers
+- Be specific to the document
+- Assume report may be sent directly to a paying client
+- Be professional, precise, and structured
+- Avoid unnecessary academic language
+- Be direct and practical
+- Client-focused and actionable"""
         
         chat = LlmChat(
             api_key=llm_key,
@@ -483,31 +484,111 @@ CRITICAL INSTRUCTIONS:
             system_message=system_message
         ).with_model("openai", "gpt-5.2")
         
-        prompt = f"""SÖZLEŞMENİN METNİ:
-{contract['text_content'][:3000]}
+        prompt = f"""CONTRACT TEXT:
+{contract['text_content'][:4000]}
 
-Yukarıdaki sözleşmeyi analiz et ve SADECE aşağıdaki 5 kategoride riskleri belirle:
+Generate a structured, professional legal risk assessment report following this exact structure:
 
-1. SÜRE VE YENİLEME MADDELERİ
-2. FESİH KOŞULLARI
-3. CEZA MADDELERİ VE TAZMİNATLAR
-4. BELİRSİZ/MUĞLAK İFADELER
-5. TEK TARAFLI AĞIR YÜKÜMLÜLÜKLER
+--------------------------------------------------
+1. EXECUTIVE SUMMARY
+--------------------------------------------------
+- Contract type identification
+- Overall Risk Score (1-100, where 100 is highest risk)
+- Overall Risk Level (Low / Medium / High)
+- List 5 key critical concerns
+- Strategic overview (approve / revise / high caution)
 
-Her risk için aşağıdaki yapıyı kullan:
+--------------------------------------------------
+2. RISK SCORING BREAKDOWN
+--------------------------------------------------
+Provide numerical scores (1-100) and brief justification for:
+- Financial Risk: [Score + why]
+- Legal Exposure: [Score + why]
+- Termination Risk: [Score + why]
+- Liability Risk: [Score + why]
+- Ambiguity Risk: [Score + why]
+- Enforcement Risk: [Score + why]
 
-**[KATEGORİ ADI]**
-Risk Başlığı: [Kısa başlık]
-İlgili Madde Numarası: [Madde numarası veya "Belirtilmemiş"]
-Riskin Açıklaması: [Detaylı açıklama]
-Öneri: [Somut öneri]
+--------------------------------------------------
+3. CRITICAL RED FLAG ALERT
+--------------------------------------------------
+If severe financial or legal exposure exists:
+- Identify the clause
+- Explain worst-case scenario
+- Explain financial/operational impact
 
----
+If no severe red flag, state: "No critical red flags identified."
 
-En sonda şu metni ekle:
-"Bu analiz Lexa AI tarafından Leys Karabaş yönetimi altında hazırlanmıştır. AI-assisted preliminary risk analysis."
+--------------------------------------------------
+4. HIGH-RISK CLAUSES
+--------------------------------------------------
+For each high-risk clause:
+- Clause title/description
+- Why it is risky
+- Legal/financial consequences
+- Suggested safer alternative wording
 
-Hiçbir giriş veya sonuç yazma, doğrudan risklerle başla."""
+--------------------------------------------------
+5. AMBIGUOUS OR UNCLEAR PROVISIONS
+--------------------------------------------------
+- Identify vague expressions
+- Explain dispute risk
+- Suggest clarification
+
+--------------------------------------------------
+6. FINANCIAL RISK ANALYSIS
+--------------------------------------------------
+Analyze:
+- Penalties
+- Indemnities
+- Payment terms
+- Hidden cost exposure
+- Uncapped liabilities
+
+Estimate potential financial exposure in worst-case scenario.
+
+--------------------------------------------------
+7. TERMINATION & LIABILITY REVIEW
+--------------------------------------------------
+Review:
+- Termination conditions
+- Unilateral termination risk
+- Liability caps or unlimited liability
+- Survival clauses
+
+--------------------------------------------------
+8. MISSING PROTECTIVE CLAUSES
+--------------------------------------------------
+Identify absent but important clauses:
+- Limitation of liability
+- Confidentiality protection
+- Governing law clarity
+- Force majeure precision
+- Dispute resolution safeguards
+
+Explain why they matter.
+
+--------------------------------------------------
+9. NEGOTIATION LEVERAGE POINTS
+--------------------------------------------------
+Identify:
+- Clauses realistically renegotiable
+- Clauses unlikely to change
+- Suggested negotiation framing language
+- Tactical advice for client interests
+
+--------------------------------------------------
+10. PRACTICAL RECOMMENDATION
+--------------------------------------------------
+Clear recommendation:
+- Approve
+- Approve with revisions
+- Major renegotiation required
+- Reject
+
+Explain reasoning concisely.
+
+TONE: Professional, precise, direct, practical. No vague summaries. Client-focused and actionable."""
         
         message = UserMessage(text=prompt)
         response = await chat.send_message(message)
