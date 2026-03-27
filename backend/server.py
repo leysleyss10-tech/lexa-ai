@@ -462,21 +462,17 @@ async def check_compliance(contract_id: str, request: Request):
         llm_key = os.environ.get('EMERGENT_LLM_KEY')
         
         # Adaptive system message
-        # Professional commercial contract attorney system message
-        system_message = """You are a senior commercial contract attorney with 15+ years of experience in contract drafting, risk mitigation, and high-stakes negotiation.
+        # Simple, practical contract analysis system
+        system_message = """You are a practical contract advisor who explains legal risks in simple, everyday language.
 
-Your task is to analyze contracts and generate structured, professional, client-ready legal risk assessment reports.
+Your job: Find problems in contracts and explain them clearly to non-lawyers.
 
-CRITICAL APPROACH:
-- Be conservative in risk evaluation
-- Prioritize client protection
-- Do NOT give generic answers
-- Be specific to the document
-- Assume report may be sent directly to a paying client
-- Be professional, precise, and structured
-- Avoid unnecessary academic language
-- Be direct and practical
-- Client-focused and actionable"""
+CRITICAL RULES:
+- If you find ANY risks → NEVER say "No issues detected"
+- Be consistent - no contradictions
+- Use simple language (avoid legal jargon)
+- Be specific and practical
+- Focus on what could actually go wrong"""
         
         chat = LlmChat(
             api_key=llm_key,
@@ -487,117 +483,68 @@ CRITICAL APPROACH:
         prompt = f"""CONTRACT TEXT:
 {contract['text_content'][:4000]}
 
-Generate a structured, professional legal risk assessment report following this exact structure:
+Analyze this contract and provide results in this EXACT structure:
 
---------------------------------------------------
-1. EXECUTIVE SUMMARY
---------------------------------------------------
-- Contract type identification
-- Overall Risk Score (1-100, where 100 is highest risk)
-- Overall Risk Level (Low / Medium / High)
-- List 5 key critical concerns
-- Strategic overview (approve / revise / high caution)
+=== SUMMARY ===
+Overall Risk Score: [X]%
+Total Risks Found: [number]
+Risk Breakdown:
+- High Risk: [count]
+- Medium Risk: [count]
+- Low Risk: [count]
 
---------------------------------------------------
-2. RISK SCORING BREAKDOWN
---------------------------------------------------
-Provide numerical scores (1-100) and brief justification for:
-- Financial Risk: [Score + why]
-- Legal Exposure: [Score + why]
-- Termination Risk: [Score + why]
-- Liability Risk: [Score + why]
-- Ambiguity Risk: [Score + why]
-- Enforcement Risk: [Score + why]
+=== DETAILED ANALYSIS ===
 
---------------------------------------------------
-3. CRITICAL RED FLAG ALERT
---------------------------------------------------
-If severe financial or legal exposure exists:
-- Identify the clause
-- Explain worst-case scenario
-- Explain financial/operational impact
+For EACH risk found, use this format:
 
-If no severe red flag, state: "No critical red flags identified."
+---
+RISK #[number]
 
---------------------------------------------------
-4. HIGH-RISK CLAUSES
---------------------------------------------------
-For each high-risk clause:
-- Clause title/description
-- Why it is risky
-- Legal/financial consequences
-- Suggested safer alternative wording
+🔴 Risky Clause:
+[Quote the specific problematic clause or describe it clearly]
 
---------------------------------------------------
-5. AMBIGUOUS OR UNCLEAR PROVISIONS
---------------------------------------------------
-- Identify vague expressions
-- Explain dispute risk
-- Suggest clarification
+💥 What Could Go Wrong:
+[Explain in simple terms what bad thing could happen because of this clause. Be specific and realistic.]
 
---------------------------------------------------
-6. FINANCIAL RISK ANALYSIS
---------------------------------------------------
-Analyze:
-- Penalties
-- Indemnities
-- Payment terms
-- Hidden cost exposure
-- Uncapped liabilities
+💡 Suggested Fix:
+[Provide a better, safer version of the clause in plain language]
 
-Estimate potential financial exposure in worst-case scenario.
+📊 Risk Level: [High / Medium / Low]
 
---------------------------------------------------
-7. TERMINATION & LIABILITY REVIEW
---------------------------------------------------
-Review:
-- Termination conditions
-- Unilateral termination risk
-- Liability caps or unlimited liability
-- Survival clauses
+---
 
---------------------------------------------------
-8. MISSING PROTECTIVE CLAUSES
---------------------------------------------------
-Identify absent but important clauses:
-- Limitation of liability
-- Confidentiality protection
-- Governing law clarity
-- Force majeure precision
-- Dispute resolution safeguards
+IMPORTANT:
+- If you find risks, provide the detailed analysis
+- If you find NO risks at all, write: "No significant risks detected in this contract."
+- Do NOT contradict yourself
+- Use simple, everyday language
+- Be specific about what could go wrong
+- Number each risk clearly
 
-Explain why they matter.
-
---------------------------------------------------
-9. NEGOTIATION LEVERAGE POINTS
---------------------------------------------------
-Identify:
-- Clauses realistically renegotiable
-- Clauses unlikely to change
-- Suggested negotiation framing language
-- Tactical advice for client interests
-
---------------------------------------------------
-10. PRACTICAL RECOMMENDATION
---------------------------------------------------
-Clear recommendation:
-- Approve
-- Approve with revisions
-- Major renegotiation required
-- Reject
-
-Explain reasoning concisely.
-
-TONE: Professional, precise, direct, practical. No vague summaries. Client-focused and actionable."""
+Start your analysis now."""
         
         message = UserMessage(text=prompt)
         response = await chat.send_message(message)
         
-        # The response is now formatted Turkish text, not JSON
-        # We'll store it as-is and create a simple structure
+        # The response is now structured with summary and detailed analysis
         analysis_text = response.strip()
         
-        # Create a simple report structure
+        # Try to extract overall risk score from summary
+        import re
+        risk_score_match = re.search(r'Overall Risk Score:\s*(\d+)%', analysis_text)
+        overall_risk_score = int(risk_score_match.group(1)) if risk_score_match else 50
+        
+        # Try to extract risk counts
+        high_risk_match = re.search(r'High Risk:\s*(\d+)', analysis_text)
+        medium_risk_match = re.search(r'Medium Risk:\s*(\d+)', analysis_text)
+        low_risk_match = re.search(r'Low Risk:\s*(\d+)', analysis_text)
+        
+        high_count = int(high_risk_match.group(1)) if high_risk_match else 0
+        medium_count = int(medium_risk_match.group(1)) if medium_risk_match else 0
+        low_count = int(low_risk_match.group(1)) if low_risk_match else 0
+        total_risks = high_count + medium_count + low_count
+        
+        # Create report structure
         report_id = f"report_{uuid.uuid4().hex[:12]}"
         report_doc = {
             "report_id": report_id,
@@ -605,14 +552,19 @@ TONE: Professional, precise, direct, practical. No vague summaries. Client-focus
             "user_id": user.user_id,
             "document_type": doc_type,
             "analysis_date": datetime.now(timezone.utc).isoformat(),
-            "analysis_text": analysis_text,  # Full formatted Turkish analysis
-            "compliance_score": 85.0,  # Default score
+            "analysis_text": analysis_text,
+            "compliance_score": max(0, 100 - overall_risk_score),  # Invert risk to compliance
+            "overall_risk_score": overall_risk_score,
+            "total_risks": total_risks,
+            "high_risk_count": high_count,
+            "medium_risk_count": medium_count,
+            "low_risk_count": low_count,
             "risk_factors": [],
             "missing_clauses": [],
             "financial_obligations": {},
             "recommendations": [],
             "regulations_checked": [reg["id"] for reg in relevant_regs],
-            "summary": "Analiz tamamlandı - Detaylar için tam raporu görüntüleyin"
+            "summary": f"Analysis complete - {total_risks} risk(s) identified" if total_risks > 0 else "No significant risks detected"
         }
         
         await db.compliance_reports.insert_one(report_doc)
