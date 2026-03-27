@@ -44,348 +44,222 @@ export default function Landing() {
         </div>
       </nav>
 
-      {/* Hero Section */}
+      {/* Hero Section - Simplified for Real Estate Agents */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5"></div>
           <div className="hero-glow absolute inset-0"></div>
         </div>
         
-        <div className="max-w-7xl mx-auto px-6 text-center relative z-10">
-          <div className="inline-block mb-6">
-            <span className="px-4 py-2 bg-primary/10 border border-primary/30 rounded-full text-sm font-medium text-primary">
-              {language === 'en' ? '🚀 AI-Powered Legal Intelligence' : '🚀 Yapay Zeka Destekli Hukuki Zeka'}
-            </span>
-          </div>
-          
+        <div className="max-w-5xl mx-auto px-6 text-center relative z-10">
           <h1 
             data-testid="hero-heading"
             className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold leading-tight tracking-tight mb-6"
           >
-            {language === 'en' ? 'Professional Legal Document Analysis' : 'Profesyonel Hukuki Belge Analizi'}
-            <span className="gradient-text block mt-2">{language === 'en' ? 'For Real Estate & Law Firms' : 'Gayrimenkul ve Hukuk Büroları İçin'}</span>
+            {language === 'en' ? 'Find Risky Clauses in Your Contract' : 'Sözleşmenizdeki Riskli Maddeleri Bulun'}
+            <span className="gradient-text block mt-2">{language === 'en' ? 'in 30 Seconds' : '30 Saniyede'}</span>
           </h1>
           
-          <p className="text-base sm:text-lg text-slate-400 max-w-3xl mx-auto mb-8">
+          <p className="text-lg sm:text-xl text-slate-300 max-w-2xl mx-auto mb-8">
             {language === 'en' 
-              ? 'Enterprise-grade AI analysis for property contracts, commercial agreements, and all legal documents. Trusted by professionals.'
-              : 'Gayrimenkul sözleşmeleri, ticari anlaşmalar ve tüm hukuki belgeler için kurumsal düzeyde yapay zeka analizi. Profesyonellerin güvendiği platform.'}
+              ? 'Upload your contract and instantly detect hidden risks and problems.'
+              : 'Sözleşmenizi yükleyin ve gizli riskleri ve sorunları anında tespit edin.'}
           </p>
           
-          <Button
-            onClick={handleLogin}
-            size="lg"
-            className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-lg px-8 py-6 rounded-md shadow-glow"
-          >
-            {language === 'en' ? 'Start Free Trial' : 'Ücretsiz Denemeye Başla'}
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </Button>
-        </div>
-      </section>
-
-      {/* Two Module Cards */}
-      <section className="py-20 bg-gradient-to-b from-slate-900/30 to-slate-950">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-serif font-bold mb-3">{language === 'en' ? 'Specialized Analysis Modules' : 'Özel Analiz Modülleri'}</h2>
-            <p className="text-slate-400">{language === 'en' ? 'Choose your domain of expertise' : 'Uzmanlık alanınızı seçin'}</p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+            <Button
+              onClick={handleLogin}
+              size="lg"
+              className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-xl px-10 py-7 rounded-lg shadow-glow"
+            >
+              {language === 'en' ? 'Analyze Contract' : 'Sözleşme Analiz Et'}
+              <ArrowRight className="ml-2 w-6 h-6" />
+            </Button>
+            <Button
+              onClick={handleLogin}
+              size="lg"
+              variant="outline"
+              className="border-2 border-slate-600 hover:bg-slate-800 text-slate-200 font-bold text-xl px-10 py-7 rounded-lg"
+            >
+              {language === 'en' ? 'Try Demo Contract' : 'Demo Sözleşme Dene'}
+            </Button>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-            {/* Real Estate Module */}
-            <div 
-              data-testid="module-real-estate"
-              className="group relative glass-card-heavy rounded-xl p-8 border-2 border-primary/30 hover:border-primary transition-all cursor-pointer overflow-hidden"
-              onClick={handleLogin}
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-all"></div>
-              
-              <div className="relative z-10">
-                <div className="w-16 h-16 bg-primary/20 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
-                  <Building2 className="w-8 h-8 text-primary" />
-                </div>
-                
-                <h3 className="text-2xl font-serif font-bold mb-3">
-                  {language === 'en' ? 'Real Estate Analysis' : 'Gayrimenkul Analizi'}
-                </h3>
-                
-                <p className="text-slate-400 text-sm mb-6 leading-relaxed">
-                  {language === 'en'
-                    ? 'Specialized AI analysis for property contracts, lease agreements, and landlord-tenant documents with financial risk assessment.'
-                    : 'Gayrimenkul sözleşmeleri, kira anlaşmaları ve ev sahibi-kiracı belgeleri için mali risk değerlendirmeli özel yapay zeka analizi.'}
-                </p>
-                
-                <ul className="space-y-3 mb-6">
-                  {[
-                    language === 'en' ? 'Landlord & Tenant Risk Assessment' : 'Ev Sahibi & Kiracı Risk Değerlendirmesi',
-                    language === 'en' ? 'Property Disclosure Compliance' : 'Mülk Açıklama Uyumluluğu',
-                    language === 'en' ? 'Financial Terms Analysis' : 'Mali Şartlar Analizi'
-                  ].map((item, idx) => (
-                    <li key={idx} className="flex items-start text-sm">
-                      <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                      <span className="text-slate-300">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                
-                <Button
-                  className="w-full bg-primary hover:bg-primary-hover text-slate-950 font-bold group-hover:shadow-glow transition-all"
-                >
-                  {language === 'en' ? 'Analyze Property Document' : 'Gayrimenkul Belgesi Analiz Et'}
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </div>
+          {/* Trust Indicator */}
+          <div className="inline-flex items-center space-x-2 px-4 py-2 bg-slate-900/50 border border-slate-700 rounded-full text-sm text-slate-400">
+            <AlertTriangle className="w-4 h-4 text-accent" />
+            <span>{language === 'en' ? 'AI-assisted analysis. Not legal advice.' : 'Yapay zeka destekli analiz. Hukuki tavsiye değildir.'}</span>
+          </div>
+          
+          {/* Speed Indicators */}
+          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto mt-12">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-primary mb-1">30s</div>
+              <div className="text-xs text-slate-400">{language === 'en' ? 'Analysis Time' : 'Analiz Süresi'}</div>
             </div>
-
-            {/* General Legal Module */}
-            <div 
-              data-testid="module-legal"
-              className="group relative glass-card-heavy rounded-xl p-8 border-2 border-accent/30 hover:border-accent transition-all cursor-pointer overflow-hidden"
-              onClick={handleLogin}
-            >
-              <div className="absolute top-0 right-0 w-32 h-32 bg-accent/5 rounded-full blur-3xl group-hover:bg-accent/10 transition-all"></div>
-              
-              <div className="relative z-10">
-                <div className="w-16 h-16 bg-accent/20 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform shadow-lg">
-                  <Scale className="w-8 h-8 text-accent" />
-                </div>
-                
-                <h3 className="text-2xl font-serif font-bold mb-3">
-                  {language === 'en' ? 'General Legal Analysis' : 'Genel Hukuki Analiz'}
-                </h3>
-                
-                <p className="text-slate-400 text-sm mb-6 leading-relaxed">
-                  {language === 'en'
-                    ? 'Comprehensive analysis for all legal documents including commercial contracts, employment agreements, NDAs, and litigation files.'
-                    : 'Ticari sözleşmeler, istihdam anlaşmaları, gizlilik sözleşmeleri ve dava dosyaları dahil tüm hukuki belgeler için kapsamlı analiz.'}
-                </p>
-                
-                <ul className="space-y-3 mb-6">
-                  {[
-                    language === 'en' ? 'Commercial & Business Contracts' : 'Ticari & İş Sözleşmeleri',
-                    language === 'en' ? 'Employment Agreements' : 'İstihdam Anlaşmaları',
-                    language === 'en' ? 'NDAs & Litigation Documents' : 'Gizlilik & Dava Belgeleri'
-                  ].map((item, idx) => (
-                    <li key={idx} className="flex items-start text-sm">
-                      <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-3 flex-shrink-0" />
-                      <span className="text-slate-300">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                
-                <Button
-                  className="w-full bg-accent hover:bg-accent-hover text-white font-bold group-hover:shadow-lg transition-all"
-                >
-                  {language === 'en' ? 'Analyze Legal Document' : 'Hukuki Belge Analiz Et'}
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-primary mb-1">AI</div>
+              <div className="text-xs text-slate-400">{language === 'en' ? 'Powered' : 'Destekli'}</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-primary mb-1">24/7</div>
+              <div className="text-xs text-slate-400">{language === 'en' ? 'Available' : 'Erişilebilir'}</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Comprehensive Pricing Section */}
-      <section className="py-24 bg-slate-950" id="pricing">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-serif font-bold mb-4">
-              {language === 'en' ? 'Professional Pricing Plans' : 'Profesyonel Fiyatlandırma Planları'}
+      {/* Simple Feature Cards - Real Estate Focus */}
+      <section className="py-20 bg-gradient-to-b from-slate-900/30 to-slate-950">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-serif font-bold mb-3">{language === 'en' ? 'What We Check For You' : 'Sizin İçin Neyi Kontrol Ediyoruz'}</h2>
+            <p className="text-slate-400">{language === 'en' ? 'Automated risk detection in seconds' : 'Saniyeler içinde otomatik risk tespiti'}</p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Feature 1 */}
+            <div className="glass-card rounded-xl p-6 hover:border-primary/50 transition-all">
+              <div className="w-12 h-12 bg-danger/20 rounded-lg flex items-center justify-center mb-4">
+                <AlertTriangle className="w-6 h-6 text-danger" />
+              </div>
+              <h3 className="text-lg font-bold mb-2">{language === 'en' ? 'Hidden Risks' : 'Gizli Riskler'}</h3>
+              <p className="text-sm text-slate-400">
+                {language === 'en' ? 'Find dangerous clauses that could cost you money' : 'Size paraya mal olabilecek tehlikeli maddeleri bulun'}
+              </p>
+            </div>
+
+            {/* Feature 2 */}
+            <div className="glass-card rounded-xl p-6 hover:border-primary/50 transition-all">
+              <div className="w-12 h-12 bg-accent/20 rounded-lg flex items-center justify-center mb-4">
+                <CheckCircle2 className="w-6 h-6 text-accent" />
+              </div>
+              <h3 className="text-lg font-bold mb-2">{language === 'en' ? 'Clear Fixes' : 'Net Çözümler'}</h3>
+              <p className="text-sm text-slate-400">
+                {language === 'en' ? 'Get simple suggestions to make clauses safer' : 'Maddeleri daha güvenli hale getirmek için basit öneriler alın'}
+              </p>
+            </div>
+
+            {/* Feature 3 */}
+            <div className="glass-card rounded-xl p-6 hover:border-primary/50 transition-all">
+              <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center mb-4">
+                <Zap className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="text-lg font-bold mb-2">{language === 'en' ? 'Fast Results' : 'Hızlı Sonuçlar'}</h3>
+              <p className="text-sm text-slate-400">
+                {language === 'en' ? 'Complete analysis in 30 seconds or less' : '30 saniye veya daha kısa sürede tam analiz'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Simplified Pricing for Real Estate Agents */}
+      <section className="py-20 bg-slate-950" id="pricing">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-serif font-bold mb-3">
+              {language === 'en' ? 'Simple Pricing' : 'Basit Fiyatlandırma'}
             </h2>
-            <p className="text-slate-400 text-lg">
-              {language === 'en' ? 'Choose the plan that fits your professional needs' : 'İhtiyaçlarınıza uygun planı seçin'}
+            <p className="text-slate-400">
+              {language === 'en' ? 'Start free, upgrade when you need more' : 'Ücretsiz başlayın, ihtiyacınız olduğunda yükseltin'}
             </p>
           </div>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
             {/* Free Plan */}
-            <div data-testid="pricing-free" className="glass-card rounded-xl p-6 border border-slate-800 hover:border-slate-700 transition-all">
-              <div className="text-center mb-6">
-                <h3 className="text-xl font-bold mb-2">{language === 'en' ? 'Free Plan' : 'Ücretsiz Plan'}</h3>
-                <div className="mb-4">
-                  <span className="text-4xl font-bold">₺0</span>
-                  <span className="text-slate-400 text-sm">{language === 'en' ? '/month' : '/ay'}</span>
-                </div>
+            <div className="glass-card rounded-xl p-8 border border-slate-800">
+              <h3 className="text-2xl font-bold mb-2">{language === 'en' ? 'Free Trial' : 'Ücretsiz Deneme'}</h3>
+              <div className="mb-6">
+                <span className="text-5xl font-bold">₺0</span>
+                <span className="text-slate-400">{language === 'en' ? '/month' : '/ay'}</span>
               </div>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? '1 limited contract analysis' : '1 sınırlı sözleşme analizi'}</span>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? '1 contract analysis' : '1 sözleşme analizi'}</span>
                 </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-slate-600 mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-500">{language === 'en' ? 'Basic features only' : 'Sadece temel özellikler'}</span>
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? 'Risk detection' : 'Risk tespiti'}</span>
+                </li>
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? '30-second results' : '30 saniyelik sonuçlar'}</span>
                 </li>
               </ul>
               <Button
                 onClick={handleLogin}
                 variant="outline"
-                className="w-full border-slate-700 hover:bg-slate-800 text-slate-200"
+                className="w-full border-slate-700 hover:bg-slate-800"
               >
-                {language === 'en' ? 'Start Free' : 'Ücretsiz Başla'}
+                {language === 'en' ? 'Try Free' : 'Ücretsiz Dene'}
               </Button>
             </div>
 
-            {/* Individual Realtor */}
-            <div data-testid="pricing-realtor" className="glass-card-heavy rounded-xl p-6 border-2 border-primary/50 hover:border-primary transition-all relative">
+            {/* Realtor Plan */}
+            <div className="glass-card-heavy rounded-xl p-8 border-2 border-primary/50 relative">
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                <span className="bg-primary text-slate-950 px-3 py-1 rounded-full text-xs font-bold">{language === 'en' ? 'REALTORS' : 'EMLAKÇILAR'}</span>
+                <span className="bg-primary text-slate-950 px-4 py-1 rounded-full text-xs font-bold">
+                  {language === 'en' ? 'MOST POPULAR' : 'EN POPÜLER'}
+                </span>
               </div>
-              <div className="text-center mb-6 mt-2">
-                <h3 className="text-xl font-bold mb-2">{language === 'en' ? 'Individual Realtor' : 'Bireysel Emlakçı'}</h3>
-                <div className="mb-4">
-                  <span className="text-4xl font-bold">₺1.500</span>
-                  <span className="text-slate-400 text-sm">{language === 'en' ? '/month' : '/ay'}</span>
-                </div>
+              <h3 className="text-2xl font-bold mb-2 mt-2">{language === 'en' ? 'Real Estate Pro' : 'Gayrimenkul Pro'}</h3>
+              <div className="mb-6">
+                <span className="text-5xl font-bold">₺1.500</span>
+                <span className="text-slate-400">{language === 'en' ? '/month' : '/ay'}</span>
               </div>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? '10 property contract analyses' : '10 gayrimenkul sözleşme analizi'}</span>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span className="font-medium">{language === 'en' ? '10 contracts per month' : 'Ayda 10 sözleşme'}</span>
                 </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Real estate focus' : 'Gayrimenkul odaklı'}</span>
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? 'Full risk reports' : 'Tam risk raporları'}</span>
                 </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Risk reports' : 'Risk raporları'}</span>
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? 'Priority support' : 'Öncelikli destek'}</span>
+                </li>
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? 'Mobile access' : 'Mobil erişim'}</span>
                 </li>
               </ul>
               <Button
                 onClick={handleLogin}
                 className="w-full bg-primary hover:bg-primary-hover text-slate-950 font-bold"
               >
-                {language === 'en' ? 'Choose Plan' : 'Planı Seç'}
-              </Button>
-            </div>
-
-            {/* Professional Lawyer */}
-            <div data-testid="pricing-lawyer" className="glass-card-heavy rounded-xl p-6 border-2 border-accent/50 hover:border-accent transition-all relative">
-              <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                <span className="bg-accent text-slate-950 px-3 py-1 rounded-full text-xs font-bold">{language === 'en' ? 'POPULAR' : 'POPÜLER'}</span>
-              </div>
-              <div className="text-center mb-6 mt-2">
-                <h3 className="text-xl font-bold mb-2">{language === 'en' ? 'Professional Lawyer' : 'Profesyonel Avukat'}</h3>
-                <div className="mb-4">
-                  <span className="text-4xl font-bold">₺5.000</span>
-                  <span className="text-slate-400 text-sm">{language === 'en' ? '/month' : '/ay'}</span>
-                </div>
-              </div>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Unlimited legal document analysis' : 'Sınırsız hukuki belge analizi'}</span>
-                </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Petition review & risk reports' : 'Dilekçe incelemesi & risk raporları'}</span>
-                </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Priority support' : 'Öncelikli destek'}</span>
-                </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'API access' : 'API erişimi'}</span>
-                </li>
-              </ul>
-              <Button
-                onClick={handleLogin}
-                className="w-full bg-accent hover:bg-accent-hover text-white font-bold"
-              >
-                {language === 'en' ? 'Choose Plan' : 'Planı Seç'}
-              </Button>
-            </div>
-
-            {/* Enterprise */}
-            <div data-testid="pricing-enterprise" className="glass-card rounded-xl p-6 border border-slate-700 hover:border-slate-600 transition-all">
-              <div className="text-center mb-6">
-                <h3 className="text-xl font-bold mb-2">{language === 'en' ? 'Enterprise / Law Firm' : 'Kurumsal / Hukuk Bürosu'}</h3>
-                <div className="mb-4">
-                  <span className="text-4xl font-bold">₺15.000</span>
-                  <span className="text-slate-400 text-sm">{language === 'en' ? '/month' : '/ay'}</span>
-                </div>
-              </div>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Everything in Lawyer' : 'Avukat Planındaki Her Şey'}</span>
-                </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Multi-user access for teams' : 'Ekipler için çoklu kullanıcı erişimi'}</span>
-                </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Dedicated support' : 'Özel destek'}</span>
-                </li>
-                <li className="flex items-start text-sm">
-                  <CheckCircle2 className="w-5 h-5 text-success mt-0.5 mr-2 flex-shrink-0" />
-                  <span className="text-slate-300">{language === 'en' ? 'Custom integrations' : 'Özel entegrasyonlar'}</span>
-                </li>
-              </ul>
-              <Button
-                onClick={handleLogin}
-                variant="outline"
-                className="w-full border-slate-600 hover:bg-slate-800 text-slate-200"
-              >
-                {language === 'en' ? 'Contact Sales' : 'Satış Ekibi İle İletişime Geç'}
+                {language === 'en' ? 'Get Started' : 'Başla'}
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Key Features */}
-      <section className="py-24 bg-gradient-to-b from-slate-900/30 to-slate-950">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold mb-4">
-              {language === 'en' ? 'Why Legal Professionals Trust Us' : 'Hukuk Profesyonelleri Neden Bize Güvenir'}
-            </h2>
-            <p className="text-slate-400 text-base">
-              {language === 'en' ? 'Enterprise-grade security and accuracy' : 'Kurumsal düzeyde güvenlik ve doğruluk'}
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { icon: Zap, title: language === 'en' ? 'Lightning Fast Analysis' : 'Yıldırım Hızında Analiz', desc: language === 'en' ? 'GPT-5.2 processes documents in seconds' : 'GPT-5.2 belgeleri saniyeler içinde işler' },
-              { icon: AlertTriangle, title: language === 'en' ? 'Advanced Risk Detection' : 'Gelişmiş Risk Tespiti', desc: language === 'en' ? 'Identify hidden legal risks automatically' : 'Gizli hukuki riskleri otomatik tespit edin' },
-              { icon: Lock, title: language === 'en' ? 'Bank-Level Security' : 'Banka Düzeyinde Güvenlik', desc: language === 'en' ? 'End-to-end encryption for all documents' : 'Tüm belgeler için uçtan uca şifreleme' }
-            ].map((feature, idx) => (
-              <div key={idx} className="glass-card rounded-xl p-8 text-center hover:border-slate-700 transition-all">
-                <div className="w-14 h-14 bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                  <feature.icon className="w-7 h-7 text-primary" />
-                </div>
-                <h3 className="font-bold mb-2 text-lg">{feature.title}</h3>
-                <p className="text-sm text-slate-400">{feature.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="py-24 bg-slate-950">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold mb-6">
-            {language === 'en' ? 'Ready to Transform Your Legal Workflow?' : 'Hukuki İş Akışınızı Dönüştürmeye Hazır Mısınız?'}
+      {/* Simple CTA */}
+      <section className="py-20 bg-gradient-to-b from-slate-900/30 to-slate-950">
+        <div className="max-w-3xl mx-auto px-6 text-center">
+          <h2 className="text-3xl font-serif font-bold mb-4">
+            {language === 'en' ? 'Try It Risk-Free' : 'Risksiz Deneyin'}
           </h2>
-          <p className="text-slate-400 text-base mb-8 max-w-2xl mx-auto">
+          <p className="text-slate-400 text-lg mb-8">
             {language === 'en' 
-              ? 'Join thousands of legal professionals and real estate experts using AI-powered analysis.'
-              : 'Yapay zeka destekli analiz kullanan binlerce hukuk profesyoneline ve gayrimenkul uzmanına katılın.'}
+              ? 'Start with one free contract analysis. No credit card required.'
+              : 'Bir ücretsiz sözleşme analizi ile başlayın. Kredi kartı gerekmez.'}
           </p>
           <Button
             onClick={handleLogin}
             size="lg"
-            className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-lg px-10 py-6 rounded-md shadow-glow"
+            className="bg-primary hover:bg-primary-hover text-slate-950 font-bold text-xl px-12 py-7 rounded-lg shadow-glow"
           >
-            {language === 'en' ? 'Start Free Trial' : 'Ücretsiz Deneme Başlat'}
-            <ArrowRight className="ml-2 w-5 h-5" />
+            {language === 'en' ? 'Start Free Analysis' : 'Ücretsiz Analiz Başlat'}
+            <ArrowRight className="ml-2 w-6 h-6" />
           </Button>
+          <p className="text-xs text-slate-500 mt-4">
+            {language === 'en' ? 'AI-assisted analysis • Not legal advice • Results in 30 seconds' : 'Yapay zeka destekli analiz • Hukuki tavsiye değildir • 30 saniyede sonuç'}
+          </p>
         </div>
       </section>
 
