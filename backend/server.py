@@ -143,8 +143,17 @@ class User(BaseModel):
     email: str
     name: str
     picture: Optional[str] = None
-    subscription_status: str = "free"
+    subscription_status: str = "free"  # free, basic, pro
+    analysis_count: int = 0  # Total analyses used this month
+    analysis_reset_date: Optional[str] = None  # Monthly reset date
     created_at: datetime
+
+# Subscription tier limits
+TIER_LIMITS = {
+    "free": 3,      # 3 analyses total (not monthly)
+    "basic": 20,    # 20 analyses per month
+    "pro": -1       # Unlimited (-1 means no limit)
+}
 
 class SessionRequest(BaseModel):
     session_id: str
@@ -314,6 +323,23 @@ async def logout(request: Request, response: Response):
     response.delete_cookie(key="session_token", path="/")
     return {"message": "Logged out successfully"}
 
+@api_router.get("/user/quota")
+async def get_user_quota(request: Request):
+    """Get user's analysis quota information"""
+    session_token = request.cookies.get("session_token")
+    authorization = request.headers.get("authorization")
+    user = await get_current_user(authorization=authorization, session_token=session_token)
+    
+    quota_info = await check_analysis_quota(user.user_id, user.subscription_status)
+    
+    return {
+        "subscription_tier": user.subscription_status,
+        "analyses_used": quota_info.get("used", 0),
+        "analyses_limit": quota_info.get("limit", 3),
+        "analyses_remaining": quota_info.get("remaining", 0),
+        "can_analyze": quota_info.get("allowed", False)
+    }
+
 # Contract endpoints
 @api_router.post("/contracts/upload")
 async def upload_contract(
@@ -402,6 +428,58 @@ async def get_contract(contract_id: str, request: Request):
     
     return contract
 
+# Helper function to check and update analysis quota
+async def check_analysis_quota(user_id: str, subscription_status: str) -> dict:
+    """Check if user has remaining analyses and return quota info"""
+    user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
+    
+    if not user_doc:
+        return {"allowed": False, "reason": "User not found"}
+    
+    analysis_count = user_doc.get("analysis_count", 0)
+    tier = subscription_status or "free"
+    limit = TIER_LIMITS.get(tier, 3)
+    
+    # Pro users have unlimited
+    if limit == -1:
+        return {"allowed": True, "remaining": "unlimited", "used": analysis_count, "limit": "unlimited"}
+    
+    # For basic users, check monthly reset
+    if tier == "basic":
+        reset_date = user_doc.get("analysis_reset_date")
+        if reset_date:
+            reset_dt = datetime.fromisoformat(reset_date)
+            if datetime.now(timezone.utc) > reset_dt:
+                # Reset monthly quota
+                await db.users.update_one(
+                    {"user_id": user_id},
+                    {"$set": {
+                        "analysis_count": 0,
+                        "analysis_reset_date": (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+                    }}
+                )
+                analysis_count = 0
+    
+    remaining = max(0, limit - analysis_count)
+    
+    if analysis_count >= limit:
+        return {
+            "allowed": False, 
+            "reason": f"Analiz limitinize ulaştınız ({limit} analiz). Daha fazla analiz için planınızı yükseltin.",
+            "remaining": 0,
+            "used": analysis_count,
+            "limit": limit
+        }
+    
+    return {"allowed": True, "remaining": remaining, "used": analysis_count, "limit": limit}
+
+async def increment_analysis_count(user_id: str):
+    """Increment user's analysis count"""
+    await db.users.update_one(
+        {"user_id": user_id},
+        {"$inc": {"analysis_count": 1}}
+    )
+
 # Analysis endpoints
 @api_router.post("/analysis/check-compliance/{contract_id}")
 async def check_compliance(contract_id: str, request: Request):
@@ -419,7 +497,7 @@ async def check_compliance(contract_id: str, request: Request):
     if not contract:
         raise HTTPException(status_code=404, detail="Contract not found")
     
-    # Check for existing report
+    # Check for existing report (don't count if already analyzed)
     existing_report = await db.compliance_reports.find_one(
         {"contract_id": contract_id},
         {"_id": 0}
@@ -427,6 +505,20 @@ async def check_compliance(contract_id: str, request: Request):
     
     if existing_report:
         return existing_report
+    
+    # Check analysis quota BEFORE running AI analysis
+    quota_check = await check_analysis_quota(user.user_id, user.subscription_status)
+    if not quota_check["allowed"]:
+        raise HTTPException(
+            status_code=403, 
+            detail={
+                "message": quota_check["reason"],
+                "upgrade_required": True,
+                "current_tier": user.subscription_status,
+                "used": quota_check.get("used", 0),
+                "limit": quota_check.get("limit", 3)
+            }
+        )
     
     # Prepare regulations context based on document type
     doc_type = contract.get("document_type", "general")
@@ -568,6 +660,9 @@ Start your analysis now."""
         }
         
         await db.compliance_reports.insert_one(report_doc)
+        
+        # Increment analysis count after successful analysis
+        await increment_analysis_count(user.user_id)
         
         # Update contract status
         await db.contracts.update_one(

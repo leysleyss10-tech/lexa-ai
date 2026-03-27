@@ -154,9 +154,9 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Simplified Pricing for Real Estate Agents */}
+      {/* 3-Tier Pricing */}
       <section className="py-20 bg-slate-950" id="pricing">
-        <div className="max-w-5xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-serif font-bold mb-3">
               {language === 'en' ? 'Simple Pricing' : 'Basit Fiyatlandırma'}
@@ -166,10 +166,10 @@ export default function Landing() {
             </p>
           </div>
           
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-3 gap-6">
             {/* Free Plan */}
             <div className="glass-card rounded-xl p-8 border border-slate-800">
-              <h3 className="text-2xl font-bold mb-2">{language === 'en' ? 'Free Trial' : 'Ücretsiz Deneme'}</h3>
+              <h3 className="text-2xl font-bold mb-2">{language === 'en' ? 'Free' : 'Ücretsiz'}</h3>
               <div className="mb-6">
                 <span className="text-5xl font-bold">₺0</span>
                 <span className="text-slate-400">{language === 'en' ? '/month' : '/ay'}</span>
@@ -177,7 +177,7 @@ export default function Landing() {
               <ul className="space-y-3 mb-8">
                 <li className="flex items-center text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
-                  <span>{language === 'en' ? '1 contract analysis' : '1 sözleşme analizi'}</span>
+                  <span className="font-medium">{language === 'en' ? '3 contract analyses' : '3 sözleşme analizi'}</span>
                 </li>
                 <li className="flex items-center text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
@@ -192,27 +192,62 @@ export default function Landing() {
                 onClick={handleLogin}
                 variant="outline"
                 className="w-full border-slate-700 hover:bg-slate-800"
+                data-testid="free-plan-button"
               >
-                {language === 'en' ? 'Try Free' : 'Ücretsiz Dene'}
+                {language === 'en' ? 'Start Free' : 'Ücretsiz Başla'}
               </Button>
             </div>
 
-            {/* Realtor Plan */}
+            {/* Basic Plan */}
             <div className="glass-card-heavy rounded-xl p-8 border-2 border-primary/50 relative">
               <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
                 <span className="bg-primary text-slate-950 px-4 py-1 rounded-full text-xs font-bold">
                   {language === 'en' ? 'MOST POPULAR' : 'EN POPÜLER'}
                 </span>
               </div>
-              <h3 className="text-2xl font-bold mb-2 mt-2">{language === 'en' ? 'Real Estate Pro' : 'Gayrimenkul Pro'}</h3>
+              <h3 className="text-2xl font-bold mb-2 mt-2">Basic</h3>
               <div className="mb-6">
-                <span className="text-5xl font-bold">₺1.500</span>
+                <span className="text-5xl font-bold">₺149</span>
                 <span className="text-slate-400">{language === 'en' ? '/month' : '/ay'}</span>
               </div>
               <ul className="space-y-3 mb-8">
                 <li className="flex items-center text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
-                  <span className="font-medium">{language === 'en' ? '10 contracts per month' : 'Ayda 10 sözleşme'}</span>
+                  <span className="font-medium">{language === 'en' ? '20 analyses per month' : 'Ayda 20 analiz'}</span>
+                </li>
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? 'Full risk reports' : 'Tam risk raporları'}</span>
+                </li>
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? 'Email support' : 'E-posta desteği'}</span>
+                </li>
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span>{language === 'en' ? 'Mobile access' : 'Mobil erişim'}</span>
+                </li>
+              </ul>
+              <Button
+                onClick={handleLogin}
+                className="w-full bg-primary hover:bg-primary-hover text-slate-950 font-bold"
+                data-testid="basic-plan-button"
+              >
+                {language === 'en' ? 'Get Basic' : 'Basic Al'}
+              </Button>
+            </div>
+
+            {/* Pro Plan */}
+            <div className="glass-card rounded-xl p-8 border border-accent/50">
+              <h3 className="text-2xl font-bold mb-2">{language === 'en' ? 'Pro' : 'Pro'}</h3>
+              <div className="mb-6">
+                <span className="text-5xl font-bold">₺299</span>
+                <span className="text-slate-400">{language === 'en' ? '/month' : '/ay'}</span>
+              </div>
+              <ul className="space-y-3 mb-8">
+                <li className="flex items-center text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
+                  <span className="font-medium">{language === 'en' ? 'Unlimited analyses' : 'Sınırsız analiz'}</span>
                 </li>
                 <li className="flex items-center text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
@@ -224,14 +259,16 @@ export default function Landing() {
                 </li>
                 <li className="flex items-center text-sm">
                   <CheckCircle2 className="w-5 h-5 text-success mr-3 flex-shrink-0" />
-                  <span>{language === 'en' ? 'Mobile access' : 'Mobil erişim'}</span>
+                  <span>{language === 'en' ? 'API access' : 'API erişimi'}</span>
                 </li>
               </ul>
               <Button
                 onClick={handleLogin}
-                className="w-full bg-primary hover:bg-primary-hover text-slate-950 font-bold"
+                variant="outline"
+                className="w-full border-accent/50 hover:bg-accent/10 text-accent"
+                data-testid="pro-plan-button"
               >
-                {language === 'en' ? 'Get Started' : 'Başla'}
+                {language === 'en' ? 'Get Pro' : 'Pro Al'}
               </Button>
             </div>
           </div>
@@ -303,8 +340,8 @@ export default function Landing() {
             <p className="text-sm text-slate-500">
               © 2026 ContractGuard AI. {language === 'en' ? 'All rights reserved.' : 'Tüm hakları saklıdır.'}
             </p>
-            <p className="text-sm text-slate-500 flex items-center">
-              {language === 'en' ? 'Built with' : 'İle oluşturuldu'} <span className="text-red-500 mx-1">❤</span> {language === 'en' ? 'by Leys Karabaş' : 'Leys Karabaş tarafından'}
+            <p className="text-sm text-slate-400 font-medium">
+              Product by Leys Karabaş
             </p>
           </div>
         </div>
